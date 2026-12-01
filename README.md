@@ -39,7 +39,6 @@
 
 <img width="1365" height="767" alt="image" src="https://github.com/user-attachments/assets/cfca4ece-f49d-49d9-b989-7d9d96eefb79" />
 
-
-![Link to the site](assets/header-screenshots.svg)
+## Link to the site
 
 https://baselibresoftware-droid.github.io/SlideShows/
