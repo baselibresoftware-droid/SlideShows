@@ -33,8 +33,10 @@
 
 ![Screenshots](assets/header-screenshots.svg)
 
-> <img width="1355" height="640" alt="SlideShows Home & Offline Library" src="https://github.com" />
->
-> <img width="1365" height="640" alt="SlideShows Transitions & Speaker Notes" src="https://github.com" />
->
-> <img width="1365" height="767" alt="SlideShows Fullscreen Stage" src="https://github.com" />
+<img width="1355" height="640" alt="image" src="https://github.com/user-attachments/assets/41b5ef3f-130d-4e3a-959e-2862e29574e0" />
+
+<img width="1365" height="640" alt="image" src="https://github.com/user-attachments/assets/20fb303b-1212-4dad-a322-96a60c549dfb" />
+
+<img width="1365" height="767" alt="image" src="https://github.com/user-attachments/assets/cfca4ece-f49d-49d9-b989-7d9d96eefb79" />
+
+
