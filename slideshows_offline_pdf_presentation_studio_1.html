@@ -1,0 +1,2871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlideShows — Offline PDF Presentation Studio</title>
+  <link rel="icon" type="image/png" href="icon.png">
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Material Symbols Rounded (Material Design 3 Iconography) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- PDF.js (Offline-capable Client-Side PDF Renderer) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            m3: {
+              bg: '#EEF1F7',           /* Surface Container Low / Canvas Backdrop */
+              surface: '#FFFFFF',      /* Surface Bright */
+              surfaceLow: '#F7F9FD',   /* Surface Container Lowest */
+              container: '#D5E3FF',    /* Primary Container (Top Light Blue) */
+              containerHover: '#C2D6FF',
+              secondary: '#93B8F9',    /* Secondary / Accent (Bottom-Right Sky Blue) */
+              primary: '#36598E',      /* Primary (Bottom-Left & Badge Deep Cobalt) */
+              primaryHover: '#2B4875',
+              ink: '#131C2B',          /* On-Surface Deep Navy Ink */
+              muted: '#4A5872',        /* On-Surface Variant */
+              outline: '#CBD5E6',      /* Outline Variant */
+            }
+          },
+          transitionTimingFunction: {
+            'm3-emphasized': 'cubic-bezier(0.2, 0.0, 0, 1.0)',
+            'm3-spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --m3-bg: #EEF1F7;
+      --m3-surface: #FFFFFF;
+      --m3-surface-low: #F7F9FD;
+      --m3-container: #D5E3FF;
+      --m3-secondary: #93B8F9;
+      --m3-primary: #36598E;
+      --m3-ink: #131C2B;
+      --m3-muted: #4A5872;
+      --m3-outline: #CBD5E6;
+      --m3-stage-dark: #0B111E;
+      --m3-ease: cubic-bezier(0.2, 0.0, 0, 1.0);
+    }
+
+    /* Theme Modes: Light (Default), Dark, Sepia */
+    body.theme-dark {
+      --m3-bg: #0D131F;
+      --m3-surface: #151F30;
+      --m3-surface-low: #1B273B;
+      --m3-container: #243A5E;
+      --m3-secondary: #93B8F9;
+      --m3-primary: #93B8F9;
+      --m3-ink: #EEF1F7;
+      --m3-muted: #A3B3CE;
+      --m3-outline: #2C3D5A;
+    }
+
+    body.theme-dark .bg-m3-bg,
+    body.theme-dark .bg-m3-bg\/90,
+    body.theme-dark .bg-m3-surfaceLow {
+      background-color: var(--m3-bg) !important;
+    }
+    body.theme-dark .bg-m3-surface {
+      background-color: var(--m3-surface) !important;
+    }
+    body.theme-dark .text-m3-ink {
+      color: var(--m3-ink) !important;
+    }
+    body.theme-dark .text-m3-muted {
+      color: var(--m3-muted) !important;
+    }
+    body.theme-dark .border-m3-outline,
+    body.theme-dark .border-m3-outline\/60,
+    body.theme-dark .border-m3-outline\/70,
+    body.theme-dark .border-m3-outline\/80 {
+      border-color: var(--m3-outline) !important;
+    }
+    body.theme-dark .bg-m3-container {
+      background-color: var(--m3-container) !important;
+    }
+    body.theme-dark .text-m3-primary {
+      color: #93B8F9 !important;
+    }
+    body.theme-dark .bg-m3-primary {
+      background-color: #36598E !important;
+    }
+
+    body.theme-sepia {
+      --m3-bg: #F4ECD8;
+      --m3-surface: #FAF5E8;
+      --m3-surface-low: #EFE5CE;
+      --m3-container: #E6D8BC;
+      --m3-secondary: #8C6D46;
+      --m3-primary: #5C4326;
+      --m3-ink: #2C2113;
+      --m3-muted: #6B5842;
+      --m3-outline: #D4C3A3;
+    }
+    body.theme-sepia .bg-m3-bg,
+    body.theme-sepia .bg-m3-bg\/90,
+    body.theme-sepia .bg-m3-surfaceLow {
+      background-color: var(--m3-bg) !important;
+    }
+    body.theme-sepia .bg-m3-surface {
+      background-color: var(--m3-surface) !important;
+    }
+    body.theme-sepia .text-m3-ink {
+      color: var(--m3-ink) !important;
+    }
+    body.theme-sepia .text-m3-muted {
+      color: var(--m3-muted) !important;
+    }
+    body.theme-sepia .border-m3-outline,
+    body.theme-sepia .border-m3-outline\/60,
+    body.theme-sepia .border-m3-outline\/70,
+    body.theme-sepia .border-m3-outline\/80 {
+      border-color: var(--m3-outline) !important;
+    }
+    body.theme-sepia .bg-m3-container {
+      background-color: var(--m3-container) !important;
+    }
+    body.theme-sepia .text-m3-primary {
+      color: var(--m3-primary) !important;
+    }
+    body.theme-sepia .bg-m3-primary {
+      background-color: var(--m3-primary) !important;
+    }
+
+    /* Fluent Design 2 System Overrides (Mica base material, Acrylic overlays, crisp 8px-12px geometry) */
+    body.design-fluent {
+      --m3-ease: cubic-bezier(0.1, 0.9, 0.2, 1.0);
+      background-color: var(--m3-bg);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(147, 184, 249, 0.28) 0%, transparent 46%),
+        radial-gradient(circle at 86% 18%, rgba(213, 227, 255, 0.42) 0%, transparent 48%),
+        radial-gradient(circle at 52% 88%, rgba(54, 89, 142, 0.14) 0%, transparent 55%);
+      background-attachment: fixed;
+    }
+    body.design-fluent.theme-dark {
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(54, 89, 142, 0.36) 0%, transparent 48%),
+        radial-gradient(circle at 85% 20%, rgba(147, 184, 249, 0.14) 0%, transparent 46%),
+        radial-gradient(circle at 50% 90%, rgba(19, 28, 43, 0.65) 0%, transparent 55%);
+    }
+    body.design-fluent.theme-sepia {
+      background-image:
+        radial-gradient(circle at 14% 16%, rgba(212, 195, 163, 0.48) 0%, transparent 48%),
+        radial-gradient(circle at 84% 22%, rgba(140, 109, 70, 0.16) 0%, transparent 46%);
+    }
+    body.design-fluent header {
+      background-color: color-mix(in srgb, var(--m3-bg) 72%, transparent) !important;
+      backdrop-filter: blur(32px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+    }
+    body.design-fluent .bg-m3-surface,
+    body.design-fluent .m3-card {
+      background-color: color-mix(in srgb, var(--m3-surface) 78%, transparent) !important;
+      backdrop-filter: blur(28px) saturate(165%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
+        0 2px 8px rgba(19, 28, 43, 0.05),
+        0 0 1px rgba(19, 28, 43, 0.14) !important;
+    }
+    body.design-fluent.theme-dark .bg-m3-surface,
+    body.design-fluent.theme-dark .m3-card {
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+        0 4px 14px rgba(0, 0, 0, 0.28),
+        0 0 1px rgba(255, 255, 255, 0.12) !important;
+    }
+    body.design-fluent .bg-m3-surfaceLow {
+      background-color: color-mix(in srgb, var(--m3-surface-low) 68%, transparent) !important;
+      backdrop-filter: blur(20px) saturate(150%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+    }
+    body.design-fluent .rounded-\[28px\],
+    body.design-fluent .rounded-\[24px\] {
+      border-radius: 12px !important;
+    }
+    body.design-fluent .rounded-\[22px\],
+    body.design-fluent .rounded-\[16px\],
+    body.design-fluent .rounded-2xl {
+      border-radius: 8px !important;
+    }
+    body.design-fluent .rounded-full {
+      border-radius: 6px !important;
+    }
+    body.design-fluent .m3-btn {
+      transition: transform 0.15s cubic-bezier(0.1, 0.9, 0.2, 1.0), background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    body.design-fluent .m3-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* Fluent Design 2 Adaptive Presentation Dock & Top HUD */
+    body.design-fluent #stageDock > div,
+    body.design-fluent #stageTopHud > div,
+    body.design-fluent #stageTopHud > button {
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      backdrop-filter: blur(32px) saturate(185%) !important;
+      -webkit-backdrop-filter: blur(32px) saturate(185%) !important;
+    }
+
+    /* High-Contrast Default Dark Stage HUD & Dock (Applies to Material UI 3 across Light/Dark/Sepia & Fluent Dark Slides) */
+    #stageDock > div {
+      background-color: rgba(19, 28, 43, 0.94) !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45) !important;
+    }
+    #stageDock button:not(.bg-m3-secondary),
+    #stageDock #stageSlideCounter {
+      color: #FFFFFF !important;
+    }
+    #stageDock button.bg-m3-secondary {
+      background-color: #93B8F9 !important;
+      color: #131C2B !important;
+    }
+    #stageDock button.bg-m3-primary {
+      background-color: #36598E !important;
+      color: #FFFFFF !important;
+    }
+    #stageTopHud > div,
+    #stageTopHud > button {
+      background-color: rgba(19, 28, 43, 0.92) !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+      color: #FFFFFF !important;
+    }
+    #stageTopHud #stageDeckTitle {
+      color: #FFFFFF !important;
+    }
+    #stageTopHud #stageTimer {
+      color: #93B8F9 !important;
+    }
+
+    /* Light-Slide Adaptive State in Fluent Design 2 (Dark readable text on translucent bright Acrylic) */
+    body.design-fluent.fluent-stage-light #stageDock > div {
+      background-color: rgba(247, 249, 253, 0.86) !important;
+      border-color: rgba(19, 28, 43, 0.18) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 14px 34px rgba(19, 28, 43, 0.24) !important;
+    }
+    body.design-fluent.fluent-stage-light #stageDock button:not(.bg-m3-primary):not(.bg-m3-secondary) {
+      color: #131C2B !important;
+    }
+    body.design-fluent.fluent-stage-light #stageDock button:not(.bg-m3-primary):not(.bg-m3-secondary):hover {
+      background-color: rgba(19, 28, 43, 0.08) !important;
+    }
+    body.design-fluent.fluent-stage-light #stageDock #stageSlideCounter {
+      color: #131C2B !important;
+    }
+    body.design-fluent.fluent-stage-light #stageDock button[onclick="toggleStageGrid()"] {
+      background-color: rgba(19, 28, 43, 0.08) !important;
+    }
+    body.design-fluent.fluent-stage-light #stageDock .bg-white\/15 {
+      background-color: rgba(19, 28, 43, 0.16) !important;
+    }
+    body.design-fluent.fluent-stage-light #stageDock #penPalette {
+      background-color: rgba(19, 28, 43, 0.08) !important;
+    }
+    body.design-fluent.fluent-stage-light #stageTopHud > div,
+    body.design-fluent.fluent-stage-light #stageTopHud > button,
+    body.design-fluent.fluent-stage-light #stageNotesCard {
+      background-color: rgba(247, 249, 253, 0.90) !important;
+      border-color: rgba(19, 28, 43, 0.18) !important;
+      color: #131C2B !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 24px rgba(19, 28, 43, 0.18) !important;
+    }
+    body.design-fluent.fluent-stage-light #stageTopHud #stageDeckTitle,
+    body.design-fluent.fluent-stage-light #stageNotesText {
+      color: #131C2B !important;
+    }
+    body.design-fluent.fluent-stage-light #stageTopHud #stageTimer {
+      color: #36598E !important;
+    }
+    body.design-fluent.fluent-stage-light #stageTopHud .text-white\/30 {
+      color: rgba(19, 28, 43, 0.3) !important;
+    }
+
+    /* Dark-Slide Adaptive State in Fluent Design 2 (Crisp white readable text on translucent dark Acrylic) */
+    body.design-fluent.fluent-stage-dark #stageDock > div,
+    body.design-fluent.fluent-stage-dark #stageTopHud > div,
+    body.design-fluent.fluent-stage-dark #stageTopHud > button,
+    body.design-fluent.fluent-stage-dark #stageNotesCard {
+      background-color: rgba(24, 35, 56, 0.88) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #FFFFFF !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 34px rgba(0, 0, 0, 0.45) !important;
+    }
+    body.design-fluent.fluent-stage-dark #stageDock button:not(.bg-m3-primary):not(.bg-m3-secondary),
+    body.design-fluent.fluent-stage-dark #stageDock #stageSlideCounter,
+    body.design-fluent.fluent-stage-dark #stageTopHud #stageDeckTitle {
+      color: #FFFFFF !important;
+    }
+    body.design-fluent.fluent-stage-dark #stageDock button:not(.bg-m3-primary):not(.bg-m3-secondary):hover {
+      background-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    body.design-fluent.fluent-stage-dark #stageTopHud #stageTimer {
+      color: #93B8F9 !important;
+    }
+    body.design-fluent.fluent-stage-dark #stageTopHud .text-white\/30 {
+      color: rgba(255, 255, 255, 0.35) !important;
+    }
+
+    body.design-fluent #settingsModal > div {
+      background-color: color-mix(in srgb, var(--m3-surface) 82%, transparent) !important;
+      backdrop-filter: blur(36px) saturate(185%) !important;
+      -webkit-backdrop-filter: blur(36px) saturate(185%) !important;
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.6),
+        0 18px 40px rgba(19, 28, 43, 0.18) !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--m3-bg);
+      color: var(--m3-ink);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Rounded';
+      font-weight: normal;
+      font-style: normal;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      user-select: none;
+    }
+
+    .material-symbols-outlined.filled {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* Material 3 Expressive Button Elevation & Ripple Feel */
+    .m3-btn {
+      transition: transform 0.2s var(--m3-ease), background-color 0.2s var(--m3-ease), box-shadow 0.2s var(--m3-ease);
+    }
+    .m3-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Slide Card Hover Lift */
+    .m3-card {
+      transition: transform 0.28s var(--m3-ease), box-shadow 0.28s var(--m3-ease), border-color 0.2s ease;
+    }
+    .m3-card:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Presentation Stage 3D Perspective */
+    .stage-perspective {
+      perspective: 1800px;
+    }
+
+    /* Dynamic Slide Transitions (Configurable Speed & Easing) */
+    :root {
+      --slide-dur: 0.48s;
+      --slide-curve: cubic-bezier(0.2, 0.0, 0, 1.0);
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(64px) scale(0.97); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-64px) scale(0.97); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes fadeZoomIn {
+      from { opacity: 0; transform: scale(0.93); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes flipIn {
+      from { opacity: 0; transform: rotateY(-24deg) scale(0.95); }
+      to { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+    @keyframes flipVerticalIn {
+      from { opacity: 0; transform: rotateX(22deg) scale(0.95); }
+      to { opacity: 1; transform: rotateX(0deg) scale(1); }
+    }
+    @keyframes popScaleIn {
+      from { opacity: 0; transform: scale(0.84); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes kenBurnsIn {
+      from { opacity: 0; transform: scale(1.07); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes blurDissolveIn {
+      from { opacity: 0; filter: blur(14px); transform: scale(1.02); }
+      to { opacity: 1; filter: blur(0px); transform: scale(1); }
+    }
+    @keyframes swingIn {
+      from { opacity: 0; transform: perspective(1400px) rotateY(16deg) translateX(42px); }
+      to { opacity: 1; transform: perspective(1400px) rotateY(0deg) translateX(0); }
+    }
+
+    .anim-slide-next { animation: slideInRight var(--slide-dur) var(--slide-curve) forwards; }
+    .anim-slide-prev { animation: slideInLeft var(--slide-dur) var(--slide-curve) forwards; }
+    .anim-fade       { animation: fadeZoomIn var(--slide-dur) var(--slide-curve) forwards; }
+    .anim-flip       { animation: flipIn var(--slide-dur) var(--slide-curve) forwards; }
+    .anim-flip-v     { animation: flipVerticalIn var(--slide-dur) var(--slide-curve) forwards; }
+    .anim-zoom       { animation: popScaleIn var(--slide-dur) var(--slide-curve) forwards; }
+    .anim-kenburns   { animation: kenBurnsIn var(--slide-dur) var(--slide-curve) forwards; }
+    .anim-blur       { animation: blurDissolveIn var(--slide-dur) var(--slide-curve) forwards; }
+    .anim-swing      { animation: swingIn var(--slide-dur) var(--slide-curve) forwards; }
+
+    /* Auto-Hide Presentation Dock & Top HUD unless hovered */
+    .auto-hide-hud {
+      opacity: 0;
+      transform: translateY(-16px);
+      pointer-events: none;
+      transition: opacity 0.28s var(--m3-ease), transform 0.28s var(--m3-ease);
+    }
+    .auto-hide-hud.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .auto-hide-dock {
+      opacity: 0;
+      transform: translate(-50%, 24px);
+      pointer-events: none;
+      transition: opacity 0.28s var(--m3-ease), transform 0.28s var(--m3-ease);
+    }
+    .auto-hide-dock.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    /* Glowing Classroom Laser Pointer */
+    #laserDot {
+      position: fixed;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #FFFFFF 0%, #93B8F9 40%, #36598E 75%, rgba(54,89,142,0) 100%);
+      box-shadow: 0 0 18px 6px rgba(147, 184, 249, 0.85), 0 0 6px 2px #FFFFFF;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 90;
+      display: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #B8C7E0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #93B8F9; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-m3-container selection:text-m3-primary">
+
+  <!-- =========================================================
+       VIEW 1: MATERIAL YOU STUDIO & UPLOAD WORKSPACE
+       ========================================================= -->
+  <div id="studioView" class="min-h-screen flex flex-col">
+
+    <!-- Top Material You App Bar -->
+    <header class="sticky top-0 z-30 bg-m3-bg/90 backdrop-blur-md border-b border-m3-outline/60 px-4 sm:px-8 py-3">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        
+        <!-- Brand Mark matching the Palette -->
+        <div onclick="switchTopNav('library')" class="flex items-center gap-3 cursor-pointer group">
+          <div class="relative w-10 h-10 rounded-2xl bg-m3-surface shadow-sm border border-m3-outline/60 flex items-center justify-center group-hover:scale-105 transition-transform">
+            <!-- Custom SlideShows SVG Logo using exact palette (#D5E3FF, #93B8F9, #36598E, #131C2B) -->
+            <svg viewBox="0 0 44 44" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="7" width="24" height="18" rx="5" fill="#D5E3FF" />
+              <rect x="10" y="12" width="24" height="18" rx="5" fill="#93B8F9" />
+              <rect x="14" y="17" width="24" height="18" rx="5" fill="#36598E" />
+              <path d="M23.5 22.2L30.2 26L23.5 29.8V22.2Z" fill="#FFFFFF" />
+              <rect x="21" y="37" width="10" height="2.5" rx="1.25" fill="#131C2B" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-display font-bold text-xl tracking-tight text-m3-ink">Slide<span class="text-m3-primary">Shows</span></h1>
+              <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-m3-container text-m3-primary">
+                <span class="material-symbols-outlined text-[13px]">offline_pin</span>
+                <span data-i18n="offlineBadge">Offline Ready</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Always-Visible Main Navigation Menu: Library | Present PDF | Read PDF -->
+        <nav class="bg-m3-surface p-1 rounded-full border border-m3-outline/80 shadow-xs flex items-center gap-1" aria-label="Main Navigation">
+          <button id="navLibraryBtn" onclick="switchTopNav('library')" class="m3-btn px-3.5 sm:px-4 py-1.5 rounded-full bg-m3-primary text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-xs">
+            <span class="material-symbols-outlined text-[18px]">folder_special</span>
+            <span data-i18n="navLibrary">Library</span>
+            <span id="libraryCountPill" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] font-bold">0</span>
+          </button>
+          <button id="navPresentBtn" onclick="switchTopNav('present')" class="m3-btn px-3.5 sm:px-4 py-1.5 rounded-full text-m3-muted hover:text-m3-ink hover:bg-m3-bg font-semibold text-xs sm:text-sm flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">co_present</span>
+            <span data-i18n="navPresent">Present PDF</span>
+          </button>
+          <button id="navReadBtn" onclick="switchTopNav('read')" class="m3-btn px-3.5 sm:px-4 py-1.5 rounded-full text-m3-muted hover:text-m3-ink hover:bg-m3-bg font-semibold text-xs sm:text-sm flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">menu_book</span>
+            <span data-i18n="navRead">Read PDF</span>
+          </button>
+        </nav>
+
+        <!-- Right Menu Actions: Upload + Launch + Settings -->
+        <div class="flex items-center gap-2">
+          <button onclick="triggerFileUpload()" class="m3-btn px-3.5 py-2 rounded-full bg-m3-surface hover:bg-m3-container/60 text-m3-primary font-semibold text-xs sm:text-sm border border-m3-outline flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">upload_file</span>
+            <span class="hidden sm:inline" data-i18n="btnUpload">Upload PDF</span>
+          </button>
+
+          <button id="headerLaunchBtn" onclick="enterPresentationMode(0)" class="hidden m3-btn px-4 py-2 rounded-full bg-m3-primary hover:bg-m3-primaryHover text-white font-semibold text-xs sm:text-sm shadow-md shadow-m3-primary/20 flex items-center gap-1.5">
+            <span class="material-symbols-outlined filled text-[18px]">present_to_all</span>
+            <span class="hidden md:inline" data-i18n="btnLaunch">Launch Stage</span>
+          </button>
+
+          <button onclick="toggleSettingsModal()" class="m3-btn w-10 h-10 rounded-full bg-m3-surface hover:bg-m3-container/70 text-m3-ink border border-m3-outline flex items-center justify-center" title="Settings">
+            <span class="material-symbols-outlined text-[20px]">settings</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="pdfFileInput" accept="application/pdf" class="hidden" />
+
+    <!-- =========================================================
+         VIEW A: LOCAL LIBRARY & UPLOAD HUB
+         ========================================================= -->
+    <main id="libraryView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
+      
+      <!-- Top Hero Banner + Quick Dropzone -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        
+        <!-- Left Pitch Card -->
+        <div class="lg:col-span-5 bg-m3-surface rounded-[28px] p-7 shadow-sm border border-m3-outline/60 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-m3-container text-m3-primary text-xs font-semibold mb-4">
+              <span class="material-symbols-outlined text-[16px]">wifi_off</span>
+              <span data-i18n="heroBadge">No Classroom Wi-Fi? No Problem.</span>
+            </div>
+            <h2 data-i18n="heroTitle" class="font-display font-bold text-2xl sm:text-3xl text-m3-ink leading-tight mb-3">
+              Present & Read PDFs 100% Offline.
+            </h2>
+            <p data-i18n="heroDesc" class="text-sm text-m3-muted leading-relaxed mb-5">
+              Every PDF you upload or customize is saved automatically in your local browser library—ready for class even with zero internet connection.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-m3-outline/60 flex flex-col sm:flex-row gap-2.5">
+            <button onclick="loadSampleDeck()" class="m3-btn flex-1 py-3 px-4 rounded-full bg-m3-container hover:bg-m3-containerHover text-m3-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined filled text-[19px]">auto_awesome</span>
+              <span data-i18n="btnSample">Try Sample Deck</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Dropzone Card -->
+        <div id="dropZone" onclick="triggerFileUpload()" class="lg:col-span-7 bg-m3-surface rounded-[28px] p-8 shadow-sm border-2 border-dashed border-m3-secondary hover:border-m3-primary hover:bg-m3-surfaceLow cursor-pointer transition-all duration-300 ease-m3-emphasized flex flex-col items-center justify-center text-center min-h-[260px] group">
+          <div class="w-16 h-16 rounded-[22px] bg-m3-container group-hover:scale-105 transition-transform duration-300 ease-m3-spring flex items-center justify-center text-m3-primary mb-4 shadow-inner">
+            <span class="material-symbols-outlined text-[34px]">picture_as_pdf</span>
+          </div>
+          <h3 data-i18n="dropTitle" class="font-display font-bold text-xl text-m3-ink mb-1.5">
+            Drop your PDF here to save & present
+          </h3>
+          <p data-i18n="dropSub" class="text-xs sm:text-sm text-m3-muted max-w-md mb-5">
+            Stored locally on your device at high-DPI sharpness. Switch effortlessly between Present PDF and Read PDF anytime.
+          </p>
+          <span class="m3-btn px-6 py-3 rounded-full bg-m3-primary text-white font-semibold text-xs sm:text-sm shadow-md shadow-m3-primary/20 inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-[19px]">folder_open</span>
+            <span data-i18n="btnChooseFile">Choose PDF File</span>
+          </span>
+        </div>
+
+      </div>
+
+      <!-- Saved Local Library Section -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-m3-container text-m3-primary flex items-center justify-center">
+              <span class="material-symbols-outlined">hard_drive</span>
+            </div>
+            <div>
+              <h3 data-i18n="libraryHeading" class="font-display font-bold text-lg text-m3-ink">Your Local Offline Library</h3>
+              <p data-i18n="librarySub" class="text-xs text-m3-muted">Uploaded and edited presentations stay saved on this device</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty Library Placeholder -->
+        <div id="libraryEmptyState" class="bg-m3-surface rounded-[28px] p-10 text-center border border-m3-outline/60">
+          <span class="material-symbols-outlined text-4xl text-m3-muted mb-2">folder_off</span>
+          <p data-i18n="libraryEmpty" class="text-sm font-medium text-m3-muted">No saved PDFs yet. Upload a PDF or load the Sample Deck to store it here!</p>
+        </div>
+
+        <!-- Saved Decks Grid -->
+        <div id="libraryGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <!-- Populated from IndexedDB -->
+        </div>
+      </div>
+
+    </main>
+
+    <!-- LOADING OVERLAY FOR PDF PARSING -->
+    <div id="loadingPanel" class="hidden flex-1 max-w-2xl w-full mx-auto px-4 py-16 flex flex-col items-center justify-center text-center">
+      <div class="bg-m3-surface rounded-[28px] p-10 shadow-sm border border-m3-outline/70 w-full">
+        <div class="w-16 h-16 rounded-full bg-m3-container text-m3-primary flex items-center justify-center mx-auto mb-5 animate-pulse">
+          <span class="material-symbols-outlined text-[32px]">auto_stories</span>
+        </div>
+        <h3 class="font-display font-bold text-xl text-m3-ink mb-2">Rendering High-DPI Slides</h3>
+        <p id="loadingStatusText" class="text-sm text-m3-muted mb-6">Processing pages locally in your browser...</p>
+        <div class="w-full h-2.5 bg-m3-bg rounded-full overflow-hidden">
+          <div id="loadingProgressBar" class="h-full bg-m3-primary rounded-full transition-all duration-300" style="width: 15%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW B: ACTIVE DECK WORKSPACE (PRESENT PDF vs READ PDF)
+         ========================================================= -->
+    <section id="deckWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
+      
+      <!-- Top Studio Ribbon Bar -->
+      <div class="bg-m3-surface rounded-[28px] p-4 sm:p-5 shadow-sm border border-m3-outline/70 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          
+          <!-- Deck Info -->
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-m3-container text-m3-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[26px]">slideshow</span>
+            </div>
+            <div class="min-w-0">
+              <h2 id="deckTitleDisplay" class="font-display font-bold text-lg text-m3-ink truncate">Presentation.pdf</h2>
+              <p id="deckMetaDisplay" class="text-xs text-m3-muted">0 slides ready • Saved offline</p>
+            </div>
+          </div>
+
+          <!-- Primary Action Controls -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="switchTopNav('library')" class="m3-btn px-3.5 py-2 rounded-full bg-m3-bg hover:bg-m3-container/60 text-m3-ink font-medium text-xs sm:text-sm flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span data-i18n="navLibrary">Library</span>
+            </button>
+
+            <button onclick="enterPresentationMode(0)" class="m3-btn px-5 py-2.5 rounded-full bg-m3-primary hover:bg-m3-primaryHover text-white font-semibold text-xs sm:text-sm shadow-md shadow-m3-primary/20 flex items-center gap-2">
+              <span class="material-symbols-outlined filled text-[20px]">play_circle</span>
+              <span data-i18n="btnLaunch">Launch Stage</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ADVANCED ANIMATION TOOLBAR (Visible in Present PDF mode) -->
+        <div id="presentToolbar" class="pt-4 border-t border-m3-outline/60 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          
+          <!-- Transition Style Pills (Left 7 Cols) -->
+          <div class="lg:col-span-7 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-m3-muted flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px] text-m3-primary">animation</span>
+                Slide Transition Effect
+              </span>
+              <span id="activeTransitionBadge" class="text-[11px] font-semibold text-m3-primary bg-m3-container px-2.5 py-0.5 rounded-full">Slide & Scale</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setTransition('slide')" data-trans="slide" class="trans-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-m3-primary text-white shadow-xs transition-all">Slide</button>
+              <button onclick="setTransition('fade')" data-trans="fade" class="trans-chip px-3 py-1.5 rounded-full text-xs font-medium bg-m3-surfaceLow text-m3-muted hover:bg-m3-container/50 border border-m3-outline/70 transition-all">Fade</button>
+              <button onclick="setTransition('flip')" data-trans="flip" class="trans-chip px-3 py-1.5 rounded-full text-xs font-medium bg-m3-surfaceLow text-m3-muted hover:bg-m3-container/50 border border-m3-outline/70 transition-all">3D Cube</button>
+              <button onclick="setTransition('flip-v')" data-trans="flip-v" class="trans-chip px-3 py-1.5 rounded-full text-xs font-medium bg-m3-surfaceLow text-m3-muted hover:bg-m3-container/50 border border-m3-outline/70 transition-all">Flip V</button>
+              <button onclick="setTransition('zoom')" data-trans="zoom" class="trans-chip px-3 py-1.5 rounded-full text-xs font-medium bg-m3-surfaceLow text-m3-muted hover:bg-m3-container/50 border border-m3-outline/70 transition-all">Zoom</button>
+              <button onclick="setTransition('kenburns')" data-trans="kenburns" class="trans-chip px-3 py-1.5 rounded-full text-xs font-medium bg-m3-surfaceLow text-m3-muted hover:bg-m3-container/50 border border-m3-outline/70 transition-all">Cinema</button>
+              <button onclick="setTransition('blur')" data-trans="blur" class="trans-chip px-3 py-1.5 rounded-full text-xs font-medium bg-m3-surfaceLow text-m3-muted hover:bg-m3-container/50 border border-m3-outline/70 transition-all">Blur Morph</button>
+              <button onclick="setTransition('swing')" data-trans="swing" class="trans-chip px-3 py-1.5 rounded-full text-xs font-medium bg-m3-surfaceLow text-m3-muted hover:bg-m3-container/50 border border-m3-outline/70 transition-all">3D Swing</button>
+              <button onclick="setTransition('none')" data-trans="none" class="trans-chip px-3 py-1.5 rounded-full text-xs font-medium bg-m3-surfaceLow text-m3-muted hover:bg-m3-container/50 border border-m3-outline/70 transition-all">Instant</button>
+            </div>
+          </div>
+
+          <!-- Timing, Easing Curve & Live Preview (Right 5 Cols) -->
+          <div class="lg:col-span-5 bg-m3-surfaceLow rounded-2xl p-3 border border-m3-outline/60 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            
+            <!-- Speed & Easing Controls -->
+            <div class="flex-1 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-m3-ink flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[15px] text-m3-primary">speed</span>
+                  Duration
+                </span>
+                <span id="durationValueLabel" class="font-mono font-bold text-m3-primary text-[11px]">0.48s</span>
+              </div>
+              <input id="transitionDurationSlider" type="range" min="0.2" max="1.2" step="0.04" value="0.48" oninput="updateTransitionDuration(this.value)" class="w-full accent-[#36598E] cursor-pointer h-1.5 bg-m3-outline rounded-lg" />
+              
+              <!-- Motion Curve Selector -->
+              <div class="flex items-center gap-1 pt-0.5">
+                <button onclick="setMotionCurve('emphasized')" data-curve="emphasized" class="curve-chip flex-1 py-1 px-2 rounded-lg text-[10px] font-semibold bg-m3-container text-m3-primary">M3 Smooth</button>
+                <button onclick="setMotionCurve('spring')" data-curve="spring" class="curve-chip flex-1 py-1 px-2 rounded-lg text-[10px] font-medium text-m3-muted hover:bg-m3-surface">Spring</button>
+                <button onclick="setMotionCurve('linear')" data-curve="linear" class="curve-chip flex-1 py-1 px-2 rounded-lg text-[10px] font-medium text-m3-muted hover:bg-m3-surface">Linear</button>
+              </div>
+            </div>
+
+            <!-- Live Mini Transition Preview Box -->
+            <div class="flex flex-col items-center gap-1.5 shrink-0">
+              <div onclick="triggerMiniPreview()" class="relative w-28 aspect-video rounded-xl bg-m3-ink overflow-hidden border border-m3-outline shadow-xs cursor-pointer group" title="Click to preview animation">
+                <img id="studioMiniPreviewImg" src="" alt="Preview" class="w-full h-full object-contain" />
+                <button type="button" class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-m3-primary/90 text-white flex items-center justify-center shadow group-hover:scale-110 transition-transform">
+                  <span class="material-symbols-outlined text-[14px]">replay</span>
+                </button>
+              </div>
+              <span class="text-[10px] font-medium text-m3-muted">Test Animation</span>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 1: PRESENT PDF SLIDE SORTER GRID -->
+      <div id="presentGridSection" class="space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <p class="text-xs font-medium text-m3-muted flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-m3-primary">drag_indicator</span>
+            Drag cards to reorder slides • Click any slide to launch fullscreen from that page
+          </p>
+        </div>
+
+        <div id="slidesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <!-- Slide Cards Injected Here -->
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 2: READ PDF (CHROME-STYLE DOCUMENT READER) -->
+      <div id="readWorkspace" class="hidden space-y-4">
+        
+        <!-- Reader Floating Sticky Toolbar -->
+        <div class="sticky top-[74px] z-20 bg-m3-surface/95 backdrop-blur-md rounded-full px-4 py-2 shadow-sm border border-m3-outline/80 flex flex-wrap items-center justify-between gap-2 max-w-4xl mx-auto">
+          
+          <!-- Page Counter & Jump -->
+          <div class="flex items-center gap-2 text-xs font-semibold text-m3-ink">
+            <span class="material-symbols-outlined text-[18px] text-m3-primary">description</span>
+            <span>Page</span>
+            <input id="readerPageInput" type="number" min="1" value="1" onchange="jumpToReaderPage(this.value)" class="w-12 text-center py-1 rounded-lg bg-m3-bg border border-m3-outline font-bold text-m3-primary focus:outline-none focus:border-m3-primary" />
+            <span class="text-m3-muted">of <span id="readerTotalPages">0</span></span>
+          </div>
+
+          <!-- Zoom Controls (Chrome Reader Style) -->
+          <div class="flex items-center gap-1 bg-m3-bg px-2 py-1 rounded-full">
+            <button onclick="adjustReaderZoom(-0.15)" class="w-7 h-7 rounded-full hover:bg-m3-surface text-m3-ink flex items-center justify-center transition-colors" title="Zoom Out">
+              <span class="material-symbols-outlined text-[18px]">remove</span>
+            </button>
+            <span id="readerZoomLabel" class="px-2 text-xs font-mono font-bold text-m3-ink min-w-[48px] text-center">100%</span>
+            <button onclick="adjustReaderZoom(0.15)" class="w-7 h-7 rounded-full hover:bg-m3-surface text-m3-ink flex items-center justify-center transition-colors" title="Zoom In">
+              <span class="material-symbols-outlined text-[18px]">add</span>
+            </button>
+            <div class="h-4 w-[1px] bg-m3-outline mx-1"></div>
+            <button onclick="resetReaderZoom()" class="px-2 py-1 rounded-full hover:bg-m3-surface text-[11px] font-semibold text-m3-primary transition-colors" title="Fit to Width">
+              Fit
+            </button>
+          </div>
+
+          <!-- Two-Page Spread & Present From Current Page -->
+          <div class="flex items-center gap-1.5">
+            <button id="readerTwoPageBtn" onclick="toggleReaderTwoPage()" class="px-3 py-1.5 rounded-full bg-m3-bg hover:bg-m3-container/60 text-m3-muted text-xs font-semibold flex items-center gap-1 transition-colors" title="Toggle Two-Page View">
+              <span class="material-symbols-outlined text-[16px]">auto_stories</span>
+              <span class="hidden sm:inline">Two-Page</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Continuous Scrollable Document Pages Container -->
+        <div id="readerPagesContainer" class="bg-m3-surfaceLow rounded-[28px] border border-m3-outline/60 p-4 sm:p-8 flex flex-col items-center gap-6 min-h-[65vh]">
+          <!-- Rendered PDF Pages Injected Here -->
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: FULLSCREEN CLASSROOM STAGE (PRESENTATION MODE)
+       ========================================================= -->
+  <div id="presentationStage" class="hidden fixed inset-0 z-50 bg-[#0B111E] flex flex-col justify-between select-none overflow-hidden">
+    
+    <!-- Top Hover Trigger Zone -->
+    <div id="topHoverZone" class="fixed top-0 left-0 right-0 h-14 z-30"></div>
+
+    <!-- Top Edge Slide Progress Bar (Always visible, subtle 3px) -->
+    <div class="w-full h-1 bg-white/10 z-30 shrink-0">
+      <div id="stageProgressBar" class="h-full bg-m3-secondary transition-all duration-300 ease-m3-emphasized" style="width: 0%"></div>
+    </div>
+
+    <!-- Top Auto-Hiding Presenter HUD -->
+    <div id="stageTopHud" class="auto-hide-hud fixed top-3 left-0 right-0 z-30 flex items-center justify-between px-4 sm:px-6 py-2">
+      <div class="flex items-center gap-2.5 bg-m3-ink/80 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-m3-secondary animate-pulse"></span>
+        <span id="stageDeckTitle" class="text-white/90 text-xs font-medium max-w-[160px] sm:max-w-xs truncate">Deck</span>
+        <span class="text-white/30">•</span>
+        <span id="stageTimer" class="text-m3-secondary font-mono text-xs font-semibold">00:00</span>
+      </div>
+
+      <button onclick="exitPresentationMode()" class="m3-btn px-3.5 py-1.5 rounded-full bg-m3-ink/85 hover:bg-white/20 text-white text-xs font-medium backdrop-blur-md border border-white/15 flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">close_fullscreen</span>
+        <span>Exit (Esc)</span>
+      </button>
+    </div>
+
+    <!-- Speaker Notes Floating Overlay Card (Toggleable with N or Dock Button) -->
+    <div id="stageNotesCard" class="hidden fixed top-16 right-4 sm:right-6 z-30 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#131C2B]/94 backdrop-blur-xl border border-white/20 p-4 text-white shadow-2xl transition-all duration-200">
+      <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-white/15">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-m3-secondary flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-[15px]">sticky_note_2</span>
+          <span>Speaker Notes</span>
+        </span>
+        <button onclick="toggleStageNotes()" class="w-6 h-6 rounded-full hover:bg-white/10 flex items-center justify-center text-xs" title="Close Notes (N)">
+          <span class="material-symbols-outlined text-[15px]">close</span>
+        </button>
+      </div>
+      <p id="stageNotesText" class="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap max-h-48 overflow-y-auto text-white/95">
+        No speaker notes for this slide.
+      </p>
+    </div>
+
+    <!-- Center Full-Bleed Slide Viewport -->
+    <div id="stageViewport" class="relative flex-1 w-full h-full flex items-center justify-center overflow-hidden stage-perspective">
+      
+      <!-- Active Slide + Annotation Layer Wrapper (Full Screen Edge-to-Edge) -->
+      <div id="slideFrame" class="relative w-full h-full flex items-center justify-center">
+        <img id="activeSlideImage" src="" alt="Active Slide" class="w-full h-full object-contain block" />
+        
+        <!-- Transparent Drawing Canvas Overlay -->
+        <canvas id="annotationCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+      </div>
+
+      <!-- Blackout Screen Overlay (Press B) -->
+      <div id="blackoutOverlay" class="hidden absolute inset-0 bg-black z-30 flex flex-col items-center justify-center text-white/40 gap-2">
+        <span class="material-symbols-outlined text-4xl">visibility_off</span>
+        <p class="text-xs font-medium tracking-wide uppercase">Screen Paused • Press B or Click to Resume</p>
+      </div>
+
+      <!-- Slide Thumbnail Drawer Overlay (Press G) -->
+      <div id="stageGridDrawer" class="hidden absolute inset-0 bg-[#0B111E]/95 backdrop-blur-lg z-30 p-6 sm:p-10 overflow-y-auto">
+        <div class="max-w-6xl mx-auto">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="font-display font-bold text-white text-lg">Jump to Slide</h3>
+            <button onclick="toggleStageGrid()" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium">Close (G)</button>
+          </div>
+          <div id="stageDrawerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Hover Trigger Zone -->
+    <div id="bottomHoverZone" class="fixed bottom-0 left-0 right-0 h-20 z-30"></div>
+
+    <!-- Floating Material 3 Presenter Control Dock (Auto-hides unless hovered) -->
+    <div id="stageDock" class="auto-hide-dock fixed bottom-5 left-1/2 z-40 max-w-[96vw]">
+      <div class="bg-[#182338]/92 backdrop-blur-xl border border-white/15 shadow-2xl rounded-full px-3 py-2 flex items-center gap-1 sm:gap-1.5 overflow-x-auto">
+        
+        <!-- Previous Slide -->
+        <button onclick="prevSlide()" class="m3-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-white/10 text-white flex items-center justify-center shrink-0" title="Previous Slide (Left Arrow)">
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
+
+        <!-- Slide Counter Pill -->
+        <button onclick="toggleStageGrid()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-display font-semibold text-xs sm:text-sm min-w-[68px] text-center transition-colors shrink-0" title="All Slides (G)">
+          <span id="stageSlideCounter">1 / 1</span>
+        </button>
+
+        <!-- Next Slide -->
+        <button onclick="nextSlide()" class="m3-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-m3-secondary hover:bg-m3-container text-m3-ink flex items-center justify-center shadow-md shrink-0" title="Next Slide (Right Arrow / Space)">
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
+
+        <div class="h-6 w-[1px] bg-white/15 mx-0.5 shrink-0"></div>
+
+        <!-- Laser Pointer Toggle -->
+        <button id="laserToggleBtn" onclick="toggleLaserMode()" class="m3-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-white/10 text-white/80 flex items-center justify-center shrink-0" title="Laser Pointer (L)">
+          <span class="material-symbols-outlined text-[20px]">flare</span>
+        </button>
+
+        <!-- Annotation Studio Toggle (Pencil, Marker, Shapes, Eraser, Delete All) -->
+        <button id="penToggleBtn" onclick="togglePenMode()" class="m3-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-white/10 text-white/80 flex items-center justify-center shrink-0" title="Drawing Tools: Pencil, Marker, Shapes & Eraser (P)">
+          <span class="material-symbols-outlined text-[20px]">draw</span>
+        </button>
+
+        <!-- Expanded Drawing & Shapes Palette (Visible when Drawing Mode is Active) -->
+        <div id="penPalette" class="hidden items-center gap-1 px-2 py-1 rounded-full bg-white/10 shrink-0">
+          <!-- Tool Selectors: Pencil | Marker | Shapes | Eraser -->
+          <button onclick="setDrawTool('pencil')" data-tool="pencil" class="draw-tool-btn w-7 h-7 rounded-full bg-m3-primary text-white flex items-center justify-center" title="Pencil">
+            <span class="material-symbols-outlined text-[16px]">edit</span>
+          </button>
+          <button onclick="setDrawTool('marker')" data-tool="marker" class="draw-tool-btn w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center" title="Highlighter Marker">
+            <span class="material-symbols-outlined text-[16px]">ink_highlighter</span>
+          </button>
+
+          <!-- Shapes Group: Rectangle, Circle, Arrow, Line -->
+          <div class="h-4 w-[1px] bg-white/20 mx-0.5"></div>
+          <button onclick="setDrawTool('rect')" data-tool="rect" class="draw-tool-btn w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center" title="Rectangle Shape">
+            <span class="material-symbols-outlined text-[16px]">rectangle</span>
+          </button>
+          <button onclick="setDrawTool('circle')" data-tool="circle" class="draw-tool-btn w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center" title="Circle / Ellipse Shape">
+            <span class="material-symbols-outlined text-[16px]">circle</span>
+          </button>
+          <button onclick="setDrawTool('arrow')" data-tool="arrow" class="draw-tool-btn w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center" title="Arrow Pointer Shape">
+            <span class="material-symbols-outlined text-[16px]">north_east</span>
+          </button>
+          <button onclick="setDrawTool('line')" data-tool="line" class="draw-tool-btn w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center" title="Straight Line">
+            <span class="material-symbols-outlined text-[16px]">horizontal_rule</span>
+          </button>
+
+          <!-- Eraser & Delete All -->
+          <div class="h-4 w-[1px] bg-white/20 mx-0.5"></div>
+          <button onclick="setDrawTool('eraser')" data-tool="eraser" class="draw-tool-btn w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center" title="Eraser">
+            <span class="material-symbols-outlined text-[16px]">ink_eraser</span>
+          </button>
+          <button onclick="clearCurrentSlideAnnotations()" class="w-7 h-7 rounded-full hover:bg-red-500/30 text-red-300 flex items-center justify-center" title="Delete All Drawings on Slide">
+            <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
+          </button>
+
+          <!-- Color Swatches -->
+          <div class="h-4 w-[1px] bg-white/20 mx-0.5"></div>
+          <button onclick="setPenColor('#93B8F9')" class="pen-swatch w-4 h-4 rounded-full bg-[#93B8F9] ring-2 ring-white shrink-0" title="Sky Blue"></button>
+          <button onclick="setPenColor('#F87171')" class="pen-swatch w-4 h-4 rounded-full bg-[#F87171] shrink-0" title="Coral Red"></button>
+          <button onclick="setPenColor('#FACC15')" class="pen-swatch w-4 h-4 rounded-full bg-[#FACC15] shrink-0" title="Marker Yellow"></button>
+          <button onclick="setPenColor('#34D399')" class="pen-swatch w-4 h-4 rounded-full bg-[#34D399] shrink-0" title="Emerald"></button>
+          <button onclick="setPenColor('#FFFFFF')" class="pen-swatch w-4 h-4 rounded-full bg-[#FFFFFF] border border-black/20 shrink-0" title="White"></button>
+        </div>
+
+        <!-- Speaker Notes Toggle -->
+        <button id="notesToggleBtn" onclick="toggleStageNotes()" class="m3-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-white/10 text-white/80 flex items-center justify-center shrink-0" title="Speaker Notes (N)">
+          <span class="material-symbols-outlined text-[20px]">sticky_note_2</span>
+        </button>
+
+        <!-- Blackout Curtain Toggle -->
+        <button id="blackoutToggleBtn" onclick="toggleBlackout()" class="m3-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-white/10 text-white/80 flex items-center justify-center shrink-0" title="Blackout Screen (B)">
+          <span class="material-symbols-outlined text-[20px]">contrast</span>
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button onclick="toggleBrowserFullscreen()" class="hidden sm:flex m3-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:bg-white/10 text-white/80 items-center justify-center shrink-0" title="Fullscreen (F)">
+          <span class="material-symbols-outlined text-[20px]">fullscreen</span>
+        </button>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Custom Laser Pointer Element -->
+  <div id="laserDot"></div>
+
+  <!-- Material 3 Snackbar Notification -->
+  <div id="m3Snackbar" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 translate-y-4 transition-all duration-300 ease-m3-emphasized">
+    <div class="bg-m3-ink text-white px-5 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5">
+      <span id="snackbarIcon" class="material-symbols-outlined text-m3-secondary text-[18px]">check_circle</span>
+      <span id="snackbarText">Ready</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SETTINGS MODAL (LANGUAGE & COLOR THEME)
+       ========================================================= -->
+  <div id="settingsModal" onclick="if(event.target === this) toggleSettingsModal()" class="hidden fixed inset-0 z-50 bg-m3-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-m3-surface rounded-[28px] max-w-md w-full p-6 shadow-2xl border border-m3-outline space-y-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-m3-container text-m3-primary flex items-center justify-center">
+            <span class="material-symbols-outlined">tune</span>
+          </div>
+          <h3 data-i18n="settingsTitle" class="font-display font-bold text-lg text-m3-ink">Preferences & Appearance</h3>
+        </div>
+        <button onclick="toggleSettingsModal()" class="w-9 h-9 rounded-full hover:bg-m3-bg text-m3-muted flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <!-- Design System Switcher: Material UI 3 vs Fluent Design 2 -->
+      <div class="space-y-2.5">
+        <label data-i18n="settingsDesignLabel" class="text-xs font-bold uppercase tracking-wider text-m3-muted block">Design System</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button data-design="m3" onclick="setDesignSystem('m3')" class="design-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-primary text-white font-semibold text-xs border border-m3-primary flex items-center justify-center gap-2 shadow-xs">
+            <span class="material-symbols-outlined text-[18px]">shapes</span>
+            <span>Material UI 3</span>
+          </button>
+          <button data-design="fluent" onclick="setDesignSystem('fluent')" class="design-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-surfaceLow text-m3-ink hover:bg-m3-container/60 font-semibold text-xs border border-m3-outline flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">window</span>
+            <span>Fluent Design 2</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Theme Switcher: Light, Dark, Sepia -->
+      <div class="space-y-2.5">
+        <label data-i18n="settingsThemeLabel" class="text-xs font-bold uppercase tracking-wider text-m3-muted block">Color Theme</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button data-theme="light" onclick="setAppTheme('light')" class="theme-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-primary text-white font-semibold text-xs border border-m3-primary flex flex-col items-center gap-1 shadow-xs">
+            <span class="material-symbols-outlined text-[20px]">light_mode</span>
+            <span data-i18n="themeLight">Light Mode</span>
+          </button>
+          <button data-theme="dark" onclick="setAppTheme('dark')" class="theme-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-surfaceLow text-m3-ink hover:bg-m3-container/60 font-semibold text-xs border border-m3-outline flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-[20px]">dark_mode</span>
+            <span data-i18n="themeDark">Dark Mode</span>
+          </button>
+          <button data-theme="sepia" onclick="setAppTheme('sepia')" class="theme-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-surfaceLow text-m3-ink hover:bg-m3-container/60 font-semibold text-xs border border-m3-outline flex flex-col items-center gap-1">
+            <span class="material-symbols-outlined text-[20px]">auto_stories</span>
+            <span data-i18n="themeSepia">Sepia Mode</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Language Switcher: Catalan, Spanish, English -->
+      <div class="space-y-2.5">
+        <label data-i18n="settingsLangLabel" class="text-xs font-bold uppercase tracking-wider text-m3-muted block">Language</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button data-lang="ca" onclick="setLanguage('ca')" class="lang-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-surfaceLow text-m3-ink hover:bg-m3-container/60 font-semibold text-xs border border-m3-outline">
+            Català
+          </button>
+          <button data-lang="es" onclick="setLanguage('es')" class="lang-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-surfaceLow text-m3-ink hover:bg-m3-container/60 font-semibold text-xs border border-m3-outline">
+            Español
+          </button>
+          <button data-lang="en" onclick="setLanguage('en')" class="lang-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-primary text-white font-semibold text-xs border border-m3-primary shadow-xs">
+            English
+          </button>
+        </div>
+      </div>
+
+      <!-- Offline App Download Options (PWA Bundle vs Windows Desktop App Installer) -->
+      <div class="pt-4 border-t border-m3-outline/70 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label data-i18n="settingsDownloadLabel" class="text-xs font-bold uppercase tracking-wider text-m3-muted block">Offline App Download</label>
+          <span class="text-[10px] font-semibold text-m3-primary bg-m3-container px-2 py-0.5 rounded-full" data-i18n="offlineBundleTag">Bundles all online assets</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="downloadPwaBtn" onclick="installNativeOrBundlePWA()" class="m3-btn py-3 px-3 rounded-2xl bg-m3-surfaceLow text-m3-ink hover:bg-m3-container/60 font-semibold text-xs border border-m3-outline flex flex-col items-center justify-center gap-1.5 text-center">
+            <span class="material-symbols-outlined text-[22px] text-m3-primary">install_desktop</span>
+            <span data-i18n="downloadPwaTitle">Install PWA App</span>
+            <span id="pwaSubLabel" class="text-[10px] font-normal text-m3-muted" data-i18n="downloadPwaSub">Chromebook / Chrome App</span>
+          </button>
+          <button id="downloadWinBtn" onclick="downloadOfflinePackage('windows')" class="m3-btn py-3 px-3 rounded-2xl bg-m3-surfaceLow text-m3-ink hover:bg-m3-container/60 font-semibold text-xs border border-m3-outline flex flex-col items-center justify-center gap-1.5 text-center">
+            <span class="material-symbols-outlined text-[22px] text-m3-primary">desktop_windows</span>
+            <span data-i18n="downloadWinTitle">Windows App Installer</span>
+            <span class="text-[10px] font-normal text-m3-muted" data-i18n="downloadWinSub">Desktop Shortcut + Offline</span>
+          </button>
+        </div>
+        <div id="pwaInstallHelpBox" class="hidden rounded-2xl bg-m3-container/60 border border-m3-primary/25 p-3 text-[11px] text-m3-ink space-y-1.5">
+          <p class="font-semibold text-m3-primary flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">laptop_chromebook</span>
+            <span>Chromebook / Chrome App Install</span>
+          </p>
+          <p id="pwaInstallHelpText" class="text-m3-muted leading-relaxed">
+            In Chrome or Chromebook, click the <strong>Install</strong> icon in the address bar (or Menu ⋮ → <em>Cast, save, and share → Install SlideShows</em>). All online fonts, icons, and PDF engines have been cached to your browser storage!
+          </p>
+        </div>
+        <p id="downloadProgressNote" class="hidden text-[11px] font-medium text-m3-primary flex items-center gap-1.5 pt-1">
+          <span class="material-symbols-outlined text-[15px] animate-spin">sync</span>
+          <span id="downloadProgressText">Bundling offline dependencies...</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC (PDF.JS + ANIMATIONS + STAGE TOOLS)
+       ========================================================= -->
+  <script>
+    // Configure PDF.js Worker
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // Application State
+    const state = {
+      deckName: '',
+      currentDeckId: null,
+      slides: [], // { id, pageNum, dataUrl, hidden, annotationDataUrl, notes }
+      currentIndex: 0,
+      transition: 'slide',
+      transitionDuration: 0.48,
+      motionCurve: 'emphasized',
+      workspaceMode: 'present', // 'present' | 'read'
+      activeTopTab: 'library',  // 'library' | 'present' | 'read'
+      readerZoom: 1.0,
+      readerTwoPage: false,
+      isPresenting: false,
+      laserActive: false,
+      penActive: false,
+      drawTool: 'pencil', // 'pencil' | 'marker' | 'rect' | 'circle' | 'arrow' | 'line' | 'eraser'
+      penColor: '#93B8F9',
+      isDrawing: false,
+      drawStartX: 0,
+      drawStartY: 0,
+      canvasSnapshot: null,
+      notesVisible: false,
+      blackoutActive: false,
+      timerSeconds: 0,
+      timerInterval: null,
+      draggedSlideIndex: null,
+      lang: 'en',
+      appTheme: 'light',
+      designSystem: 'm3'
+    };
+
+    // Persistent Preferences Helper (Design System, Theme, Language)
+    const PREFS_STORAGE_KEY = 'SlideShows_UserPrefs_v1';
+    function saveUserPreferences() {
+      try {
+        localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
+          designSystem: state.designSystem,
+          appTheme: state.appTheme,
+          lang: state.lang
+        }));
+      } catch {}
+    }
+
+    function loadUserPreferences() {
+      try {
+        const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+        if (!raw) return;
+        const prefs = JSON.parse(raw);
+        if (prefs.designSystem) setDesignSystem(prefs.designSystem, false);
+        if (prefs.appTheme) setAppTheme(prefs.appTheme, false);
+        if (prefs.lang) setLanguage(prefs.lang, false);
+      } catch {}
+    }
+
+    // DOM Element References
+    const el = {
+      studioView: document.getElementById('studioView'),
+      libraryView: document.getElementById('libraryView'),
+      loadingPanel: document.getElementById('loadingPanel'),
+      loadingStatusText: document.getElementById('loadingStatusText'),
+      loadingProgressBar: document.getElementById('loadingProgressBar'),
+      deckWorkspace: document.getElementById('deckWorkspace'),
+      presentToolbar: document.getElementById('presentToolbar'),
+      presentGridSection: document.getElementById('presentGridSection'),
+      readWorkspace: document.getElementById('readWorkspace'),
+      readerPagesContainer: document.getElementById('readerPagesContainer'),
+      readerPageInput: document.getElementById('readerPageInput'),
+      readerTotalPages: document.getElementById('readerTotalPages'),
+      readerZoomLabel: document.getElementById('readerZoomLabel'),
+      readerTwoPageBtn: document.getElementById('readerTwoPageBtn'),
+      studioMiniPreviewImg: document.getElementById('studioMiniPreviewImg'),
+      pdfFileInput: document.getElementById('pdfFileInput'),
+      dropZone: document.getElementById('dropZone'),
+      deckTitleDisplay: document.getElementById('deckTitleDisplay'),
+      deckMetaDisplay: document.getElementById('deckMetaDisplay'),
+      slidesGrid: document.getElementById('slidesGrid'),
+      presentationStage: document.getElementById('presentationStage'),
+      stageViewport: document.getElementById('stageViewport'),
+      stageProgressBar: document.getElementById('stageProgressBar'),
+      stageTopHud: document.getElementById('stageTopHud'),
+      stageDock: document.getElementById('stageDock'),
+      topHoverZone: document.getElementById('topHoverZone'),
+      bottomHoverZone: document.getElementById('bottomHoverZone'),
+      stageDeckTitle: document.getElementById('stageDeckTitle'),
+      stageTimer: document.getElementById('stageTimer'),
+      slideFrame: document.getElementById('slideFrame'),
+      activeSlideImage: document.getElementById('activeSlideImage'),
+      annotationCanvas: document.getElementById('annotationCanvas'),
+      stageSlideCounter: document.getElementById('stageSlideCounter'),
+      laserToggleBtn: document.getElementById('laserToggleBtn'),
+      laserDot: document.getElementById('laserDot'),
+      penToggleBtn: document.getElementById('penToggleBtn'),
+      penPalette: document.getElementById('penPalette'),
+      blackoutOverlay: document.getElementById('blackoutOverlay'),
+      blackoutToggleBtn: document.getElementById('blackoutToggleBtn'),
+      stageGridDrawer: document.getElementById('stageGridDrawer'),
+      stageDrawerGrid: document.getElementById('stageDrawerGrid'),
+      snackbar: document.getElementById('m3Snackbar'),
+      snackbarIcon: document.getElementById('snackbarIcon'),
+      snackbarText: document.getElementById('snackbarText')
+    };
+
+    // File Upload & Drag-and-Drop Handlers
+    function triggerFileUpload() {
+      el.pdfFileInput.value = '';
+      el.pdfFileInput.click();
+    }
+
+    el.pdfFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) processPDFFile(file);
+    });
+
+    ['dragenter', 'dragover'].forEach(evtName => {
+      el.dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        el.dropZone.classList.add('border-m3-primary', 'bg-m3-container/30');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evtName => {
+      el.dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        el.dropZone.classList.remove('border-m3-primary', 'bg-m3-container/30');
+      });
+    });
+
+    el.dropZone.addEventListener('drop', (e) => {
+      const file = e.dataTransfer.files[0];
+      if (file && file.type === 'application/pdf') {
+        processPDFFile(file);
+      } else {
+        showToast('Please drop a valid PDF file.', 'error');
+      }
+    });
+
+    // Render PDF Pages Client-Side using PDF.js
+    async function processPDFFile(file) {
+      if (typeof pdfjsLib === 'undefined') {
+        showToast('PDF engine still loading, please retry in a moment.', 'hourglass_empty');
+        return;
+      }
+
+      el.libraryView.classList.add('hidden');
+      el.deckWorkspace.classList.add('hidden');
+      el.loadingPanel.classList.remove('hidden');
+      el.loadingProgressBar.style.width = '10%';
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const totalPages = pdf.numPages;
+
+        const renderedSlides = [];
+        const renderScale = totalPages > 25 ? 1.5 : 2.0;
+
+        for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+          el.loadingStatusText.textContent = `Rendering slide ${pageNum} of ${totalPages}...`;
+          el.loadingProgressBar.style.width = `${Math.round((pageNum / totalPages) * 100)}%`;
+
+          const page = await pdf.getPage(pageNum);
+          const viewport = page.getViewport({ scale: renderScale });
+
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          renderedSlides.push({
+            id: `slide-${Date.now()}-${pageNum}`,
+            pageNum,
+            dataUrl: canvas.toDataURL('image/jpeg', 0.92),
+            hidden: false,
+            annotationDataUrl: null,
+            notes: ''
+          });
+        }
+
+        state.currentDeckId = `deck-${Date.now()}`;
+        state.deckName = file.name;
+        state.slides = renderedSlides;
+        state.currentIndex = 0;
+
+        await saveCurrentDeckToLibrary();
+        el.loadingPanel.classList.add('hidden');
+        renderWorkspace();
+        switchTopNav(state.activeTopTab === 'read' ? 'read' : 'present');
+        showToast(`${t('toastLoaded')} (${totalPages})`, 'offline_pin');
+      } catch (err) {
+        console.error(err);
+        el.loadingPanel.classList.add('hidden');
+        switchTopNav('library');
+        showToast('Could not read PDF. Try another file.', 'error');
+      }
+    }
+
+    // Generate a 5-Slide Sample Presentation Offline via HTML5 Canvas
+    function loadSampleDeck() {
+      const sampleConfigs = [
+        {
+          tag: 'BIOLOGY & ENVIRONMENT • UNIT 4',
+          title: 'Renewable Microgrids\nin Modern Cities',
+          subtitle: 'How decentralized solar & battery storage keep schools running during grid outages.',
+          bg: '#EEF1F7',
+          accent: '#36598E',
+          pillBg: '#D5E3FF'
+        },
+        {
+          tag: '01 • THE CHALLENGE',
+          title: 'Why Centralized Power\nFails Under Peak Load',
+          subtitle: 'Long-distance transmission loses up to 8% energy and creates single points of failure.',
+          bg: '#FFFFFF',
+          accent: '#36598E',
+          pillBg: '#D5E3FF'
+        },
+        {
+          tag: '02 • ARCHITECTURE',
+          title: 'Three Pillars of a\nCampus Microgrid',
+          subtitle: '1. Rooftop Solar Arrays   •   2. LiFePO4 Battery Banks   •   3. Smart Islanding Inverters',
+          bg: '#D5E3FF',
+          accent: '#131C2B',
+          pillBg: '#FFFFFF'
+        },
+        {
+          tag: '03 • CASE STUDY DATA',
+          title: '42% Lower Carbon &\nZero Classroom Downtime',
+          subtitle: 'Measured across 18 public high schools over the 2025 academic year.',
+          bg: '#131C2B',
+          accent: '#93B8F9',
+          pillBg: '#36598E',
+          dark: true
+        },
+        {
+          tag: 'THANK YOU • Q&A',
+          title: 'Questions &\nClass Discussion',
+          subtitle: 'Presented offline with SlideShows Studio',
+          bg: '#36598E',
+          accent: '#FFFFFF',
+          pillBg: '#93B8F9',
+          dark: true
+        }
+      ];
+
+      const generated = sampleConfigs.map((cfg, idx) => {
+        const c = document.createElement('canvas');
+        c.width = 1600;
+        c.height = 900;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = cfg.bg;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        ctx.fillStyle = cfg.dark ? 'rgba(147,184,249,0.12)' : 'rgba(147,184,249,0.28)';
+        ctx.beginPath();
+        ctx.arc(1380, 180, 320, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = cfg.dark ? 'rgba(213,227,255,0.08)' : 'rgba(54,89,142,0.08)';
+        ctx.beginPath();
+        ctx.arc(1460, 740, 220, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = cfg.pillBg;
+        ctx.beginPath();
+        ctx.roundRect(120, 140, 440, 48, 24);
+        ctx.fill();
+
+        ctx.fillStyle = cfg.dark ? '#FFFFFF' : '#36598E';
+        ctx.font = '700 20px Inter, sans-serif';
+        ctx.fillText(cfg.tag, 148, 171);
+
+        ctx.fillStyle = cfg.dark ? '#FFFFFF' : '#131C2B';
+        ctx.font = '800 76px "Plus Jakarta Sans", Inter, sans-serif';
+        const lines = cfg.title.split('\n');
+        lines.forEach((line, i) => {
+          ctx.fillText(line, 120, 320 + i * 94);
+        });
+
+        ctx.fillStyle = cfg.dark ? '#D5E3FF' : '#4A5872';
+        ctx.font = '500 32px Inter, sans-serif';
+        wrapCanvasText(ctx, cfg.subtitle, 120, 560, 1180, 46);
+
+        ctx.fillStyle = cfg.dark ? 'rgba(255,255,255,0.5)' : '#4A5872';
+        ctx.font = '600 22px Inter, sans-serif';
+        ctx.fillText(`Slide ${idx + 1} of ${sampleConfigs.length}`, 120, 810);
+
+        return {
+          id: `sample-${idx + 1}`,
+          pageNum: idx + 1,
+          dataUrl: c.toDataURL('image/png'),
+          hidden: false,
+          annotationDataUrl: null,
+          notes: idx === 0
+            ? 'Welcome the class and introduce how campus microgrids prevent power outages during peak storms.'
+            : idx === 1
+            ? 'Point out the 8% transmission loss statistic on the left and ask students for local examples.'
+            : idx === 2
+            ? 'Highlight the three core components: Solar Arrays, LiFePO4 Batteries, and Smart Inverters.'
+            : idx === 3
+            ? 'Emphasize the 42% carbon reduction measured across 18 high schools.'
+            : 'Open the floor for Q&A and class discussion.'
+        };
+      });
+
+      state.currentDeckId = `deck-sample-${Date.now()}`;
+      state.deckName = 'Sample_Microgrids_Deck.pdf';
+      state.slides = generated;
+      state.currentIndex = 0;
+
+      saveCurrentDeckToLibrary();
+      renderWorkspace();
+      switchTopNav(state.activeTopTab === 'read' ? 'read' : 'present');
+      showToast(t('toastSample'), 'auto_awesome');
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line, x, y);
+          line = words[n] + ' ';
+          y += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    // Render Studio Workspace Grid
+    function renderWorkspace() {
+      const headerLaunch = document.getElementById('headerLaunchBtn');
+      if (headerLaunch && state.slides.length > 0) headerLaunch.classList.remove('hidden');
+
+      const activeCount = state.slides.filter(s => !s.hidden).length;
+      el.deckTitleDisplay.textContent = state.deckName;
+      el.deckMetaDisplay.textContent = `${activeCount} active slides (${state.slides.length} total) • Saved locally`;
+
+      if (state.slides.length > 0 && el.studioMiniPreviewImg) {
+        el.studioMiniPreviewImg.src = state.slides[0].dataUrl;
+      }
+
+      el.slidesGrid.innerHTML = '';
+      state.slides.forEach((slide, idx) => {
+        const card = document.createElement('div');
+        card.draggable = true;
+        card.className = `m3-card group bg-m3-surface rounded-[24px] p-3 border ${
+          slide.hidden ? 'opacity-50 border-dashed border-m3-outline' : 'border-m3-outline/70 hover:border-m3-primary hover:shadow-md'
+        } flex flex-col justify-between cursor-grab active:cursor-grabbing`;
+
+        card.innerHTML = `
+          <div onclick="enterPresentationMode(${idx})" class="relative aspect-video w-full rounded-[16px] overflow-hidden bg-m3-bg mb-3 cursor-pointer">
+            <img src="${slide.dataUrl}" alt="Slide ${idx + 1}" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
+            <div class="absolute inset-0 bg-m3-ink/0 group-hover:bg-m3-ink/25 transition-colors flex items-center justify-center">
+              <span class="opacity-0 group-hover:opacity-100 transition-opacity px-3.5 py-1.5 rounded-full bg-m3-primary text-white text-xs font-semibold shadow-lg flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+                Present from here
+              </span>
+            </div>
+            <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-m3-ink/75 backdrop-blur-sm text-white text-[11px] font-bold">
+              #${idx + 1}
+            </span>
+          </div>
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-medium text-m3-muted flex items-center gap-1">
+              <span class="material-symbols-outlined text-[15px]">drag_indicator</span>
+              Page ${slide.pageNum}
+            </span>
+            <button onclick="toggleSlideVisibility(${idx}, event)" class="px-2.5 py-1 rounded-full text-xs font-medium ${
+              slide.hidden ? 'bg-m3-container text-m3-primary' : 'hover:bg-m3-bg text-m3-muted'
+            } flex items-center gap-1 transition-colors" title="${slide.hidden ? 'Show slide' : 'Hide slide during presentation'}">
+              <span class="material-symbols-outlined text-[16px]">${slide.hidden ? 'visibility' : 'visibility_off'}</span>
+              <span>${slide.hidden ? 'Hidden' : 'Hide'}</span>
+            </button>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-m3-outline/50">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-m3-muted mb-1">
+              <span class="material-symbols-outlined text-[14px] text-m3-primary">sticky_note_2</span>
+              <span>Speaker Notes</span>
+            </div>
+            <textarea
+              rows="2"
+              placeholder="Add speaker notes for slide ${idx + 1}..."
+              oninput="updateSlideNotes(${idx}, this.value)"
+              onclick="event.stopPropagation()"
+              class="w-full text-xs bg-m3-surfaceLow text-m3-ink placeholder:text-m3-muted/60 rounded-xl px-2.5 py-1.5 border border-m3-outline/60 focus:outline-none focus:border-m3-primary resize-none"
+            >${slide.notes || ''}</textarea>
+          </div>
+        `;
+
+        card.addEventListener('dragstart', () => {
+          state.draggedSlideIndex = idx;
+          card.classList.add('opacity-40');
+        });
+        card.addEventListener('dragend', () => {
+          card.classList.remove('opacity-40');
+        });
+        card.addEventListener('dragover', (e) => e.preventDefault());
+        card.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (state.draggedSlideIndex === null || state.draggedSlideIndex === idx) return;
+          const moved = state.slides.splice(state.draggedSlideIndex, 1)[0];
+          state.slides.splice(idx, 0, moved);
+          state.draggedSlideIndex = null;
+          saveCurrentDeckToLibrary();
+          renderWorkspace();
+          showToast('Slide order saved', 'swap_horiz');
+        });
+
+        el.slidesGrid.appendChild(card);
+      });
+
+      renderReaderView();
+    }
+
+    // =========================================================
+    // TOP MENU NAVIGATION: "LIBRARY" | "PRESENT PDF" | "READ PDF"
+    // =========================================================
+    function switchTopNav(tab) {
+      state.activeTopTab = tab;
+      const navLibraryBtn = document.getElementById('navLibraryBtn');
+      const navPresentBtn = document.getElementById('navPresentBtn');
+      const navReadBtn = document.getElementById('navReadBtn');
+
+      const activeClass = 'm3-btn px-3.5 sm:px-4 py-1.5 rounded-full bg-m3-primary text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-xs';
+      const inactiveClass = 'm3-btn px-3.5 sm:px-4 py-1.5 rounded-full text-m3-muted hover:text-m3-ink hover:bg-m3-bg font-semibold text-xs sm:text-sm flex items-center gap-1.5';
+
+      navLibraryBtn.className = tab === 'library' ? activeClass : inactiveClass;
+      navPresentBtn.className = tab === 'present' ? activeClass : inactiveClass;
+      navReadBtn.className = tab === 'read' ? activeClass : inactiveClass;
+
+      if (tab === 'library') {
+        el.libraryView.classList.remove('hidden');
+        el.deckWorkspace.classList.add('hidden');
+        refreshLibraryUI();
+        return;
+      }
+
+      if (state.slides.length === 0) {
+        loadMostRecentDeckOrPrompt(tab);
+        return;
+      }
+
+      el.libraryView.classList.add('hidden');
+      el.deckWorkspace.classList.remove('hidden');
+
+      if (tab === 'present') {
+        state.workspaceMode = 'present';
+        el.presentToolbar.classList.remove('hidden');
+        el.presentGridSection.classList.remove('hidden');
+        el.readWorkspace.classList.add('hidden');
+      } else if (tab === 'read') {
+        state.workspaceMode = 'read';
+        el.presentToolbar.classList.add('hidden');
+        el.presentGridSection.classList.add('hidden');
+        el.readWorkspace.classList.remove('hidden');
+        renderReaderView();
+      }
+    }
+
+    async function loadMostRecentDeckOrPrompt(targetTab) {
+      const decks = await getAllDecksFromDB();
+      if (decks.length > 0) {
+        decks.sort((a, b) => b.updatedAt - a.updatedAt);
+        await openDeckFromLibrary(decks[0].id, targetTab);
+      } else {
+        switchTopNav('library');
+        showToast(t('toastSelectFirst'), 'upload_file');
+      }
+    }
+
+    // =========================================================
+    // INDEXEDDB LOCAL OFFLINE LIBRARY STORAGE
+    // =========================================================
+    const DB_NAME = 'SlideShowsOfflineLibraryDB';
+    const DB_STORE = 'decks';
+
+    function openLibraryDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveCurrentDeckToLibrary() {
+      if (!state.slides.length) return;
+      try {
+        const db = await openLibraryDB();
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        const store = tx.objectStore(DB_STORE);
+        const record = {
+          id: state.currentDeckId || `deck-${Date.now()}`,
+          name: state.deckName || 'Untitled.pdf',
+          slides: state.slides,
+          transition: state.transition,
+          transitionDuration: state.transitionDuration,
+          motionCurve: state.motionCurve,
+          thumbnail: state.slides[0]?.dataUrl || '',
+          slideCount: state.slides.length,
+          updatedAt: Date.now()
+        };
+        state.currentDeckId = record.id;
+        store.put(record);
+        await new Promise((res) => { tx.oncomplete = res; });
+        refreshLibraryUI();
+      } catch (err) {
+        console.warn('Local library save error:', err);
+      }
+    }
+
+    async function getAllDecksFromDB() {
+      try {
+        const db = await openLibraryDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      } catch {
+        return [];
+      }
+    }
+
+    async function deleteDeckFromLibrary(deckId, event) {
+      if (event) event.stopPropagation();
+      const db = await openLibraryDB();
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).delete(deckId);
+      await new Promise((res) => { tx.oncomplete = res; });
+      if (state.currentDeckId === deckId) {
+        state.currentDeckId = null;
+        state.slides = [];
+        document.getElementById('headerLaunchBtn')?.classList.add('hidden');
+      }
+      refreshLibraryUI();
+      showToast(t('toastDeleted'), 'delete');
+    }
+
+    async function openDeckFromLibrary(deckId, targetTab = 'present') {
+      const decks = await getAllDecksFromDB();
+      const found = decks.find(d => d.id === deckId);
+      if (!found) return;
+
+      state.currentDeckId = found.id;
+      state.deckName = found.name;
+      state.slides = found.slides || [];
+      state.currentIndex = 0;
+      if (found.transition) setTransition(found.transition);
+      if (found.transitionDuration) {
+        const slider = document.getElementById('transitionDurationSlider');
+        if (slider) slider.value = found.transitionDuration;
+        updateTransitionDuration(found.transitionDuration);
+      }
+      if (found.motionCurve) setMotionCurve(found.motionCurve);
+
+      renderWorkspace();
+      switchTopNav(targetTab);
+    }
+
+    async function refreshLibraryUI() {
+      const decks = await getAllDecksFromDB();
+      decks.sort((a, b) => b.updatedAt - a.updatedAt);
+
+      const countPill = document.getElementById('libraryCountPill');
+      if (countPill) countPill.textContent = decks.length;
+
+      const emptyEl = document.getElementById('libraryEmptyState');
+      const gridEl = document.getElementById('libraryGrid');
+      if (!emptyEl || !gridEl) return;
+
+      if (decks.length === 0) {
+        emptyEl.classList.remove('hidden');
+        gridEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      gridEl.classList.remove('hidden');
+      gridEl.innerHTML = '';
+
+      decks.forEach(deck => {
+        const dateStr = new Date(deck.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const card = document.createElement('div');
+        card.className = 'm3-card bg-m3-surface rounded-[24px] p-3.5 border border-m3-outline/70 hover:border-m3-primary hover:shadow-md flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <div onclick="openDeckFromLibrary('${deck.id}', 'present')" class="relative aspect-video w-full rounded-[16px] overflow-hidden bg-m3-bg mb-3 cursor-pointer group">
+              <img src="${deck.thumbnail}" alt="${deck.name}" class="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300" />
+              <span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-m3-ink/75 backdrop-blur-sm text-white text-[11px] font-bold">
+                ${deck.slideCount} ${t('slidesWord')}
+              </span>
+              <button onclick="deleteDeckFromLibrary('${deck.id}', event)" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-m3-ink/75 hover:bg-red-600 text-white flex items-center justify-center transition-colors" title="Delete from library">
+                <span class="material-symbols-outlined text-[15px]">delete</span>
+              </button>
+            </div>
+            <h4 class="font-display font-bold text-sm text-m3-ink truncate" title="${deck.name}">${deck.name}</h4>
+            <p class="text-[11px] text-m3-muted mt-0.5">${t('savedLabel')} • ${dateStr}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="openDeckFromLibrary('${deck.id}', 'present')" class="m3-btn py-2 px-3 rounded-full bg-m3-primary hover:bg-m3-primaryHover text-white text-xs font-semibold flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-[15px]">co_present</span>
+              <span>${t('navPresent')}</span>
+            </button>
+            <button onclick="openDeckFromLibrary('${deck.id}', 'read')" class="m3-btn py-2 px-3 rounded-full bg-m3-container hover:bg-m3-containerHover text-m3-primary text-xs font-semibold flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-[15px]">menu_book</span>
+              <span>${t('navRead')}</span>
+            </button>
+          </div>
+        `;
+        gridEl.appendChild(card);
+      });
+    }
+
+    // =========================================================
+    // SETTINGS: THEME (LIGHT / DARK / SEPIA) & I18N (CA / ES / EN)
+    // =========================================================
+    const I18N = {
+      en: {
+        offlineBadge: 'Offline Ready',
+        navLibrary: 'Library',
+        navPresent: 'Present PDF',
+        navRead: 'Read PDF',
+        btnUpload: 'Upload PDF',
+        btnLaunch: 'Launch Stage',
+        heroBadge: 'No Classroom Wi-Fi? No Problem.',
+        heroTitle: 'Present & Read PDFs 100% Offline.',
+        heroDesc: 'Every PDF you upload or customize is saved automatically in your local browser library—ready for class even with zero internet connection.',
+        btnSample: 'Try Sample Deck',
+        dropTitle: 'Drop your PDF here to save & present',
+        dropSub: 'Stored locally on your device at high-DPI sharpness. Switch effortlessly between Present PDF and Read PDF anytime.',
+        btnChooseFile: 'Choose PDF File',
+        libraryHeading: 'Your Local Offline Library',
+        librarySub: 'Uploaded and edited presentations stay saved on this device',
+        libraryEmpty: 'No saved PDFs yet. Upload a PDF or load the Sample Deck to store it here!',
+        slidesWord: 'slides',
+        savedLabel: 'Saved locally',
+        settingsTitle: 'Preferences & Appearance',
+        settingsDesignLabel: 'Design System',
+        settingsThemeLabel: 'Color Theme',
+        themeLight: 'Light Mode',
+        themeDark: 'Dark Mode',
+        themeSepia: 'Sepia Mode',
+        settingsLangLabel: 'Language',
+        settingsDownloadLabel: 'Offline App Download',
+        offlineBundleTag: 'Bundles all online assets',
+        downloadPwaTitle: 'Install PWA App',
+        downloadPwaSub: 'Chromebook / Chrome App',
+        downloadWinTitle: 'Windows App Installer',
+        downloadWinSub: 'Desktop Shortcut + Offline',
+        toastLoaded: 'Saved to local library!',
+        toastSample: 'Sample deck saved to library!',
+        toastDeleted: 'Removed from library',
+        toastSelectFirst: 'Select or upload a PDF first'
+      },
+      ca: {
+        offlineBadge: 'Llest sense connexió',
+        navLibrary: 'Biblioteca',
+        navPresent: 'Presentar PDF',
+        navRead: 'Llegir PDF',
+        btnUpload: 'Pujar PDF',
+        btnLaunch: 'Iniciar Escenari',
+        heroBadge: 'Sense Wi-Fi a classe? Cap problema.',
+        heroTitle: 'Presenta i llegeix PDFs 100% sense connexió.',
+        heroDesc: 'Cada PDF que puges o edites es desa automàticament a la teva biblioteca local, preparat per a classe fins i tot sense internet.',
+        btnSample: 'Provar Exemple',
+        dropTitle: 'Arrossega el teu PDF aquí per desar i presentar',
+        dropSub: 'Desat localment al dispositiu en alta definició. Canvia entre Presentar PDF i Llegir PDF en qualsevol moment.',
+        btnChooseFile: 'Triar Fitxer PDF',
+        libraryHeading: 'La Teva Biblioteca Local Offline',
+        librarySub: 'Les presentacions pujades i editades es mantenen desades en aquest dispositiu',
+        libraryEmpty: 'Encara no hi ha PDFs desats. Puja un PDF o carrega la presentació d’exemple!',
+        slidesWord: 'diapositives',
+        savedLabel: 'Desat localment',
+        settingsTitle: 'Preferències i Aparença',
+        settingsDesignLabel: 'Sistema de Disseny',
+        settingsThemeLabel: 'Tema de Color',
+        themeLight: 'Mode Clar',
+        themeDark: 'Mode Fosc',
+        themeSepia: 'Mode Sèpia',
+        settingsLangLabel: 'Idioma',
+        settingsDownloadLabel: 'Descarregar App Sense Connexió',
+        offlineBundleTag: 'Inclou tots els recursos',
+        downloadPwaTitle: 'Instal·lar App PWA',
+        downloadPwaSub: 'App Chromebook / Chrome',
+        downloadWinTitle: 'Instal·lador Windows',
+        downloadWinSub: 'Accés Directe + Offline',
+        toastLoaded: 'Desat a la biblioteca local!',
+        toastSample: 'Exemple desat a la biblioteca!',
+        toastDeleted: 'Eliminat de la biblioteca',
+        toastSelectFirst: 'Selecciona o puja un PDF primer'
+      },
+      es: {
+        offlineBadge: 'Listo sin conexión',
+        navLibrary: 'Biblioteca',
+        navPresent: 'Presentar PDF',
+        navRead: 'Leer PDF',
+        btnUpload: 'Subir PDF',
+        btnLaunch: 'Iniciar Escenario',
+        heroBadge: '¿Sin Wi-Fi en clase? No hay problema.',
+        heroTitle: 'Presenta y lee PDFs 100% sin conexión.',
+        heroDesc: 'Cada PDF que subes o editas se guarda automáticamente en tu biblioteca local, listo para clase incluso sin internet.',
+        btnSample: 'Probar Ejemplo',
+        dropTitle: 'Arrastra tu PDF aquí para guardar y presentar',
+        dropSub: 'Guardado localmente en tu dispositivo en alta definición. Cambia entre Presentar PDF y Leer PDF en cualquier momento.',
+        btnChooseFile: 'Elegir Archivo PDF',
+        libraryHeading: 'Tu Biblioteca Local Offline',
+        librarySub: 'Las presentaciones subidas y editadas permanecen guardadas en este dispositivo',
+        libraryEmpty: 'Aún no hay PDFs guardados. ¡Sube un PDF o carga la presentación de ejemplo!',
+        slidesWord: 'diapositivas',
+        savedLabel: 'Guardado localmente',
+        settingsTitle: 'Preferencias y Apariencia',
+        settingsDesignLabel: 'Sistema de Diseño',
+        settingsThemeLabel: 'Tema de Color',
+        themeLight: 'Modo Claro',
+        themeDark: 'Modo Oscuro',
+        themeSepia: 'Modo Sepia',
+        settingsLangLabel: 'Idioma',
+        settingsDownloadLabel: 'Descargar App Sin Conexión',
+        offlineBundleTag: 'Incluye recursos en línea',
+        downloadPwaTitle: 'Instalar App PWA',
+        downloadPwaSub: 'App Chromebook / Chrome',
+        downloadWinTitle: 'Instalador Windows',
+        downloadWinSub: 'Acceso Directo + Offline',
+        toastLoaded: '¡Guardado en la biblioteca local!',
+        toastSample: '¡Ejemplo guardado en la biblioteca!',
+        toastDeleted: 'Eliminado de la biblioteca',
+        toastSelectFirst: 'Selecciona o sube un PDF primero'
+      }
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function toggleSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      if (modal) modal.classList.toggle('hidden');
+    }
+
+    function setDesignSystem(system) {
+      state.designSystem = system;
+      document.body.classList.remove('design-fluent');
+      if (system === 'fluent') {
+        document.body.classList.add('design-fluent');
+      }
+
+      document.querySelectorAll('.design-option-btn').forEach(btn => {
+        if (btn.dataset.design === system) {
+          btn.className = 'design-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-primary text-white font-semibold text-xs border border-m3-primary flex items-center justify-center gap-2 shadow-xs';
+        } else {
+          btn.className = 'design-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-surfaceLow text-m3-ink hover:bg-m3-container/60 font-semibold text-xs border border-m3-outline flex items-center justify-center gap-2';
+        }
+      });
+
+      if (state.isPresenting) {
+        adaptStageDockContrast();
+      }
+    }
+
+    function setAppTheme(theme) {
+      state.appTheme = theme;
+      document.body.classList.remove('theme-dark', 'theme-sepia');
+      if (theme === 'dark') document.body.classList.add('theme-dark');
+      if (theme === 'sepia') document.body.classList.add('theme-sepia');
+
+      document.querySelectorAll('.theme-option-btn').forEach(btn => {
+        if (btn.dataset.theme === theme) {
+          btn.className = 'theme-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-primary text-white font-semibold text-xs border border-m3-primary flex flex-col items-center gap-1 shadow-xs';
+        } else {
+          btn.className = 'theme-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-surfaceLow text-m3-ink hover:bg-m3-container/60 font-semibold text-xs border border-m3-outline flex flex-col items-center gap-1';
+        }
+      });
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(elNode => {
+        const key = elNode.getAttribute('data-i18n');
+        if (key) elNode.textContent = t(key);
+      });
+
+      document.querySelectorAll('.lang-option-btn').forEach(btn => {
+        if (btn.dataset.lang === lang) {
+          btn.className = 'lang-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-primary text-white font-semibold text-xs border border-m3-primary shadow-xs';
+        } else {
+          btn.className = 'lang-option-btn m3-btn py-2.5 px-3 rounded-2xl bg-m3-surfaceLow text-m3-ink hover:bg-m3-container/60 font-semibold text-xs border border-m3-outline';
+        }
+      });
+
+      refreshLibraryUI();
+    }
+
+    // =========================================================
+    // NATIVE PWA INSTALLATION & COMPLETE OFFLINE ASSET CACHER
+    // =========================================================
+    let deferredInstallPrompt = null;
+
+    // 1. Register Web App Manifest immediately so Chrome / Chromebook detects an installable PWA
+    (function setupNativePWA() {
+      const pwaManifest = {
+        name: 'SlideShows — Offline PDF Presentation Studio',
+        short_name: 'SlideShows',
+        description: 'Present and read PDFs 100% offline in class.',
+        start_url: window.location.href.split('#')[0],
+        scope: './',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#EEF1F7',
+        theme_color: '#36598E',
+        icons: [
+          {
+            src: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#EEF1F7"/><rect x="28" y="34" width="96" height="72" rx="18" fill="#D5E3FF"/><rect x="46" y="56" width="96" height="72" rx="18" fill="#93B8F9"/><rect x="64" y="78" width="96" height="72" rx="18" fill="#36598E"/><path d="M102 98L128 114L102 130V98Z" fill="#FFF"/></svg>'),
+            sizes: '192x192',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          },
+          {
+            src: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#EEF1F7"/><rect x="74" y="90" width="256" height="192" rx="48" fill="#D5E3FF"/><rect x="122" y="148" width="256" height="192" rx="48" fill="#93B8F9"/><rect x="170" y="206" width="256" height="192" rx="48" fill="#36598E"/><path d="M272 260L342 302L272 344V260Z" fill="#FFF"/></svg>'),
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(pwaManifest));
+      document.head.appendChild(link);
+
+      // Listen for Chrome / Edge / Chromebook native PWA install prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const subLabel = document.getElementById('pwaSubLabel');
+        if (subLabel) subLabel.textContent = 'Ready to install native app!';
+      });
+    })();
+
+    // Pre-cache all external scripts & fonts into browser CacheStorage so PWA works offline
+    async function cacheAllAssetsInBrowserStorage() {
+      if (!('caches' in window)) return false;
+      try {
+        const cache = await caches.open('slideshows-offline-v1');
+        const assetUrls = [
+          'https://cdn.tailwindcss.com',
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+          'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap',
+          'https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0'
+        ];
+        await Promise.all(assetUrls.map(async (url) => {
+          try {
+            const resp = await fetch(url, { mode: 'cors' });
+            if (resp.ok) await cache.put(url, resp.clone());
+          } catch {}
+        }));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    // Trigger native Chromebook/Chrome PWA install if available, or cache assets & show Chrome menu install instructions
+    async function installNativeOrBundlePWA() {
+      const noteEl = document.getElementById('downloadProgressNote');
+      const textEl = document.getElementById('downloadProgressText');
+      if (noteEl && textEl) {
+        noteEl.classList.remove('hidden');
+        textEl.textContent = 'Caching fonts, icons, Tailwind & PDF.js into browser offline storage...';
+      }
+
+      await cacheAllAssetsInBrowserStorage();
+      if (noteEl) noteEl.classList.add('hidden');
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice.outcome === 'accepted') {
+          showToast('SlideShows installed as a native PWA app!', 'install_desktop');
+          return;
+        }
+      }
+
+      // If running inside an iframe/sandbox where Chrome blocks automatic popup, guide user + offer portable backup
+      const helpBox = document.getElementById('pwaInstallHelpBox');
+      if (helpBox) helpBox.classList.remove('hidden');
+      showToast('All online assets cached offline! Use Chrome Menu → Install SlideShows.', 'offline_pin');
+    }
+
+    // Helper: Fetch CSS stylesheet and embed all @font-face url(...) binaries as base64 data URLs
+    async function inlineStylesheetWithFonts(cssUrl) {
+      try {
+        let cssText = await fetch(cssUrl).then(r => r.text());
+        const urlMatches = [...cssText.matchAll(/url\((https?:\/\/[^)]+)\)/g)];
+        for (const match of urlMatches) {
+          const fontUrl = match[1].replace(/['"]/g, '');
+          try {
+            const fontBlob = await fetch(fontUrl).then(r => r.blob());
+            const base64Font = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result);
+              reader.readAsDataURL(fontBlob);
+            });
+            cssText = cssText.replace(match[0], `url("${base64Font}")`);
+          } catch {}
+        }
+        return cssText;
+      } catch {
+        return '';
+      }
+    }
+
+    // Build 100% self-contained Windows Desktop App Installer (with ALL JS, CSS, Google Fonts, and Material Icons inlined)
+    async function downloadOfflinePackage(targetType) {
+      const noteEl = document.getElementById('downloadProgressNote');
+      const textEl = document.getElementById('downloadProgressText');
+      if (noteEl && textEl) {
+        noteEl.classList.remove('hidden');
+        textEl.textContent = 'Downloading & embedding JS engines, fonts & icons as base64 for 100% offline use...';
+      }
+
+      try {
+        const [tailwindCode, pdfJsCode, pdfWorkerCode, interFontCss, symbolsFontCss] = await Promise.all([
+          fetch('https://cdn.tailwindcss.com').then(r => r.text()).catch(() => ''),
+          fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(r => r.text()).catch(() => ''),
+          fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js').then(r => r.text()).catch(() => ''),
+          inlineStylesheetWithFonts('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap'),
+          inlineStylesheetWithFonts('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0')
+        ]);
+
+        let docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+        if (interFontCss) {
+          docHtml = docHtml.replace(
+            '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">',
+            `<style>${interFontCss}</style>`
+          ).replace(
+            '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />',
+            `<style>${interFontCss}</style>`
+          );
+        }
+
+        if (symbolsFontCss) {
+          docHtml = docHtml.replace(
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0">',
+            `<style>${symbolsFontCss}</style>`
+          ).replace(
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0" />',
+            `<style>${symbolsFontCss}</style>`
+          );
+        }
+
+        if (tailwindCode) {
+          docHtml = docHtml.replace(
+            '<script src="https://cdn.tailwindcss.com"><\/script>',
+            `<script>${tailwindCode}<\/script>`
+          );
+        }
+
+        if (pdfJsCode) {
+          docHtml = docHtml.replace(
+            '<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>',
+            `<script>${pdfJsCode}<\/script>`
+          );
+        }
+
+        if (pdfWorkerCode) {
+          const workerInlineSetup = `
+            const __offlineWorkerBlob = new Blob([${JSON.stringify(pdfWorkerCode)}], { type: 'application/javascript' });
+            pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(__offlineWorkerBlob);
+          `;
+          docHtml = docHtml.replace(
+            "pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';",
+            workerInlineSetup
+          );
+        }
+
+        // Build Windows Batch Installer (.bat) that unpacks the self-contained app into %LOCALAPPDATA%\SlideShows and creates a Desktop Shortcut
+        const base64App = btoa(unescape(encodeURIComponent(docHtml)));
+        const chunks = base64App.match(/.{1,120}/g) || [];
+        const batLines = [
+          '@echo off',
+          'title SlideShows Offline Windows App Installer',
+          'color 1F',
+          'echo ======================================================',
+          'echo   Installing SlideShows (100%% Offline Desktop App)...',
+          'echo ======================================================',
+          'set "APP_DIR=%LOCALAPPDATA%\\SlideShows"',
+          'if not exist "%APP_DIR%" mkdir "%APP_DIR%"',
+          'set "B64_FILE=%APP_DIR%\\app.b64"',
+          'set "HTML_FILE=%APP_DIR%\\SlideShows.html"',
+          'if exist "%B64_FILE%" del "%B64_FILE%"',
+          ...chunks.map(c => `echo ${c}>>"%B64_FILE%"`),
+          'certutil -decode "%B64_FILE%" "%HTML_FILE%" >nul',
+          'del "%B64_FILE%"',
+          'powershell -NoProfile -Command "$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut([Environment]::GetFolderPath(\'Desktop\') + \'\\SlideShows.lnk\'); $s.TargetPath = \'msedge.exe\'; $s.Arguments = \'--app=\"\' + $env:LOCALAPPDATA + \'\\SlideShows\\SlideShows.html\"\'; $s.IconLocation = \'shell32.dll,21\'; $s.Save()"',
+          'echo.',
+          'echo Installation complete! Desktop shortcut "SlideShows" created.',
+          'start "" msedge.exe --app="%HTML_FILE%"',
+          'exit'
+        ];
+        const batBlob = new Blob([batLines.join('\r\n')], { type: 'application/x-bat' });
+        triggerBrowserDownload(batBlob, 'SlideShows-Windows-Installer.bat');
+        showToast('Windows App Installer downloaded with all fonts, icons & PDF.js embedded!', 'desktop_windows');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not bundle offline files.', 'error');
+      } finally {
+        if (noteEl) noteEl.classList.add('hidden');
+      }
+    }
+
+    function triggerBrowserDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function toggleSlideVisibility(idx, event) {
+      event.stopPropagation();
+      state.slides[idx].hidden = !state.slides[idx].hidden;
+      saveCurrentDeckToLibrary();
+      renderWorkspace();
+    }
+
+    let notesSaveDebounce = null;
+    function updateSlideNotes(idx, text) {
+      if (!state.slides[idx]) return;
+      state.slides[idx].notes = text;
+      clearTimeout(notesSaveDebounce);
+      notesSaveDebounce = setTimeout(() => {
+        saveCurrentDeckToLibrary();
+      }, 450);
+    }
+
+    // Initialize Saved User Preferences & Local Library on Startup
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUserPreferences();
+      refreshLibraryUI();
+    });
+
+    // =========================================================
+    // READ PDF MODE (CHROME-STYLE CONTINUOUS READER)
+    // =========================================================
+    function renderReaderView() {
+      if (!el.readerPagesContainer) return;
+      el.readerTotalPages.textContent = state.slides.length;
+      el.readerPageInput.max = state.slides.length;
+      el.readerZoomLabel.textContent = `${Math.round(state.readerZoom * 100)}%`;
+
+      el.readerPagesContainer.className = state.readerTwoPage
+        ? 'bg-m3-surfaceLow rounded-[28px] border border-m3-outline/60 p-4 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6 justify-items-center min-h-[65vh]'
+        : 'bg-m3-surfaceLow rounded-[28px] border border-m3-outline/60 p-4 sm:p-8 flex flex-col items-center gap-6 min-h-[65vh]';
+
+      el.readerPagesContainer.innerHTML = '';
+      const baseWidth = state.readerTwoPage ? 520 : 860;
+      const targetWidth = Math.round(baseWidth * state.readerZoom);
+
+      state.slides.forEach((slide, idx) => {
+        const pageWrapper = document.createElement('div');
+        pageWrapper.id = `reader-page-${idx + 1}`;
+        pageWrapper.dataset.pageIndex = idx + 1;
+        pageWrapper.style.width = `${targetWidth}px`;
+        pageWrapper.style.maxWidth = '100%';
+        pageWrapper.className = 'group relative bg-m3-surface rounded-xl shadow-md border border-m3-outline/70 overflow-hidden transition-all duration-200';
+
+        pageWrapper.innerHTML = `
+          <img src="${slide.dataUrl}" alt="Page ${idx + 1}" class="w-full h-auto block" />
+          <div class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-full bg-m3-ink/80 text-white text-[11px] font-bold backdrop-blur-sm">
+              Page ${idx + 1}
+            </span>
+            <button onclick="enterPresentationMode(${idx})" class="px-3 py-1 rounded-full bg-m3-primary hover:bg-m3-primaryHover text-white text-[11px] font-semibold shadow flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">present_to_all</span>
+              Present
+            </button>
+          </div>
+        `;
+        el.readerPagesContainer.appendChild(pageWrapper);
+      });
+    }
+
+    function adjustReaderZoom(delta) {
+      state.readerZoom = Math.min(2.2, Math.max(0.5, +(state.readerZoom + delta).toFixed(2)));
+      renderReaderView();
+    }
+
+    function resetReaderZoom() {
+      state.readerZoom = 1.0;
+      renderReaderView();
+    }
+
+    function toggleReaderTwoPage() {
+      state.readerTwoPage = !state.readerTwoPage;
+      el.readerTwoPageBtn.className = state.readerTwoPage
+        ? 'px-3 py-1.5 rounded-full bg-m3-container text-m3-primary text-xs font-semibold flex items-center gap-1 transition-colors'
+        : 'px-3 py-1.5 rounded-full bg-m3-bg hover:bg-m3-container/60 text-m3-muted text-xs font-semibold flex items-center gap-1 transition-colors';
+      renderReaderView();
+    }
+
+    function jumpToReaderPage(pageNum) {
+      const num = Math.max(1, Math.min(state.slides.length, parseInt(pageNum, 10) || 1));
+      el.readerPageInput.value = num;
+      const target = document.getElementById(`reader-page-${num}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      if (state.activeTopTab !== 'read' || state.isPresenting) return;
+      const pages = el.readerPagesContainer.querySelectorAll('[data-page-index]');
+      let closestPage = 1;
+      let minDistance = Infinity;
+      pages.forEach(p => {
+        const rect = p.getBoundingClientRect();
+        const dist = Math.abs(rect.top - 140);
+        if (dist < minDistance) {
+          minDistance = dist;
+          closestPage = p.dataset.pageIndex;
+        }
+      });
+      if (document.activeElement !== el.readerPageInput) {
+        el.readerPageInput.value = closestPage;
+      }
+    }, { passive: true });
+
+    // =========================================================
+    // ADVANCED TRANSITION ANIMATIONS & TIMING CONTROLS
+    // =========================================================
+    const TRANSITION_LABELS = {
+      slide: 'Slide & Scale',
+      fade: 'Smooth Fade',
+      flip: '3D Cube',
+      'flip-v': 'Vertical Flip',
+      zoom: 'Zoom Reveal',
+      kenburns: 'Cinema Drift',
+      blur: 'Blur Morph',
+      swing: '3D Swing',
+      none: 'Instant'
+    };
+
+    function setTransition(type) {
+      state.transition = type;
+      const badge = document.getElementById('activeTransitionBadge');
+      if (badge) badge.textContent = TRANSITION_LABELS[type] || type;
+
+      document.querySelectorAll('.trans-chip').forEach(btn => {
+        if (btn.dataset.trans === type) {
+          btn.className = 'trans-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-m3-primary text-white shadow-xs transition-all';
+        } else {
+          btn.className = 'trans-chip px-3 py-1.5 rounded-full text-xs font-medium bg-m3-surfaceLow text-m3-muted hover:bg-m3-container/50 border border-m3-outline/70 transition-all';
+        }
+      });
+      triggerMiniPreview();
+      saveCurrentDeckToLibrary();
+    }
+
+    function updateTransitionDuration(val) {
+      state.transitionDuration = parseFloat(val);
+      document.documentElement.style.setProperty('--slide-dur', `${state.transitionDuration}s`);
+      const label = document.getElementById('durationValueLabel');
+      if (label) label.textContent = `${state.transitionDuration.toFixed(2)}s`;
+      triggerMiniPreview();
+      saveCurrentDeckToLibrary();
+    }
+
+    function setMotionCurve(curve) {
+      state.motionCurve = curve;
+      const curveMap = {
+        emphasized: 'cubic-bezier(0.2, 0.0, 0, 1.0)',
+        spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        linear: 'linear'
+      };
+      document.documentElement.style.setProperty('--slide-curve', curveMap[curve] || curveMap.emphasized);
+
+      document.querySelectorAll('.curve-chip').forEach(btn => {
+        if (btn.dataset.curve === curve) {
+          btn.className = 'curve-chip flex-1 py-1 px-2 rounded-lg text-[10px] font-semibold bg-m3-container text-m3-primary';
+        } else {
+          btn.className = 'curve-chip flex-1 py-1 px-2 rounded-lg text-[10px] font-medium text-m3-muted hover:bg-m3-surface';
+        }
+      });
+      triggerMiniPreview();
+      saveCurrentDeckToLibrary();
+    }
+
+    function getAnimationClassForDirection(direction = 'next') {
+      if (state.transition === 'slide') return direction === 'prev' ? 'anim-slide-prev' : 'anim-slide-next';
+      if (state.transition === 'fade') return 'anim-fade';
+      if (state.transition === 'flip') return 'anim-flip';
+      if (state.transition === 'flip-v') return 'anim-flip-v';
+      if (state.transition === 'zoom') return 'anim-zoom';
+      if (state.transition === 'kenburns') return 'anim-kenburns';
+      if (state.transition === 'blur') return 'anim-blur';
+      if (state.transition === 'swing') return 'anim-swing';
+      return '';
+    }
+
+    function triggerMiniPreview() {
+      const img = el.studioMiniPreviewImg;
+      if (!img) return;
+      img.className = 'w-full h-full object-contain';
+      void img.offsetWidth;
+      const animClass = getAnimationClassForDirection('next');
+      if (animClass) img.classList.add(animClass);
+    }
+
+    // =========================================================
+    // CLASSROOM PRESENTATION STAGE ENGINE
+    // =========================================================
+    function getVisibleSlides() {
+      const visible = state.slides.filter(s => !s.hidden);
+      return visible.length > 0 ? visible : state.slides;
+    }
+
+    function enterPresentationMode(startRawIndex = 0) {
+      if (state.slides.length === 0) return;
+
+      const visible = getVisibleSlides();
+      const targetSlide = state.slides[startRawIndex];
+      const mappedIdx = visible.findIndex(s => s.id === targetSlide?.id);
+
+      state.currentIndex = mappedIdx >= 0 ? mappedIdx : 0;
+      state.isPresenting = true;
+
+      el.studioView.classList.add('hidden');
+      el.presentationStage.classList.remove('hidden');
+      el.stageDeckTitle.textContent = state.deckName;
+
+      // Start Presentation Timer
+      state.timerSeconds = 0;
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds++;
+        const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+        const secs = String(state.timerSeconds % 60).padStart(2, '0');
+        el.stageTimer.textContent = `${mins}:${secs}`;
+      }, 1000);
+
+      // Automatically request fullscreen for true full-screen presentation
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+
+      renderCurrentStageSlide('next');
+    }
+
+    function exitPresentationMode() {
+      state.isPresenting = false;
+      clearInterval(state.timerInterval);
+      if (state.laserActive) toggleLaserMode();
+      if (state.penActive) togglePenMode();
+      if (state.blackoutActive) toggleBlackout();
+
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+
+      el.presentationStage.classList.add('hidden');
+      el.studioView.classList.remove('hidden');
+    }
+
+    // Auto-hide dock & HUD unless hovering over them or bottom/top edges
+    let dockHideTimer = null;
+    function showPresentationControls() {
+      el.stageDock.classList.add('visible');
+      el.stageTopHud.classList.add('visible');
+      clearTimeout(dockHideTimer);
+    }
+    function scheduleHidePresentationControls() {
+      clearTimeout(dockHideTimer);
+      dockHideTimer = setTimeout(() => {
+        if (!el.stageDock.matches(':hover') && !el.stageTopHud.matches(':hover')) {
+          el.stageDock.classList.remove('visible');
+          el.stageTopHud.classList.remove('visible');
+        }
+      }, 900);
+    }
+
+    [el.bottomHoverZone, el.topHoverZone, el.stageDock, el.stageTopHud].forEach(zone => {
+      if (!zone) return;
+      zone.addEventListener('mouseenter', showPresentationControls);
+      zone.addEventListener('mouseleave', scheduleHidePresentationControls);
+    });
+
+    // Touch tap near bottom reveals dock on mobile/tablets
+    el.stageViewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1 && e.touches[0].clientY > window.innerHeight - 100) {
+        showPresentationControls();
+        scheduleHidePresentationControls();
+      }
+    }, { passive: true });
+
+    function renderCurrentStageSlide(direction = 'next') {
+      const visible = getVisibleSlides();
+      const slide = visible[state.currentIndex];
+      if (!slide) return;
+
+      el.slideFrame.className = 'relative w-full h-full flex items-center justify-center';
+      void el.slideFrame.offsetWidth; // Trigger Reflow for Animation
+
+      const animClass = getAnimationClassForDirection(direction);
+      if (animClass) el.slideFrame.classList.add(animClass);
+
+      el.activeSlideImage.src = slide.dataUrl;
+      el.activeSlideImage.onload = () => {
+        syncAnnotationCanvasSize();
+        restoreSlideAnnotations(slide);
+        adaptStageDockContrast();
+      };
+
+      el.stageSlideCounter.textContent = `${state.currentIndex + 1} / ${visible.length}`;
+      const pct = ((state.currentIndex + 1) / visible.length) * 100;
+      el.stageProgressBar.style.width = `${pct}%`;
+
+      const notesTextEl = document.getElementById('stageNotesText');
+      if (notesTextEl) {
+        notesTextEl.textContent = (slide.notes && slide.notes.trim())
+          ? slide.notes
+          : 'No speaker notes for this slide.';
+      }
+    }
+
+    function toggleStageNotes() {
+      state.notesVisible = !state.notesVisible;
+      const card = document.getElementById('stageNotesCard');
+      const btn = document.getElementById('notesToggleBtn');
+      if (card) card.classList.toggle('hidden', !state.notesVisible);
+      if (btn) {
+        btn.classList.toggle('bg-m3-primary', state.notesVisible);
+        btn.classList.toggle('text-white', state.notesVisible);
+      }
+    }
+
+    function nextSlide() {
+      const visible = getVisibleSlides();
+      if (state.currentIndex < visible.length - 1) {
+        saveCurrentSlideAnnotation();
+        state.currentIndex++;
+        renderCurrentStageSlide('next');
+      } else {
+        showToast('End of presentation', 'flag');
+      }
+    }
+
+    function prevSlide() {
+      if (state.currentIndex > 0) {
+        saveCurrentSlideAnnotation();
+        state.currentIndex--;
+        renderCurrentStageSlide('prev');
+      }
+    }
+
+    // Slide Jump Drawer (Press G)
+    function toggleStageGrid() {
+      const isHidden = el.stageGridDrawer.classList.contains('hidden');
+      if (isHidden) {
+        const visible = getVisibleSlides();
+        el.stageDrawerGrid.innerHTML = '';
+        visible.forEach((slide, idx) => {
+          const item = document.createElement('button');
+          item.className = `group relative aspect-video rounded-2xl overflow-hidden border-2 transition-all ${
+            idx === state.currentIndex ? 'border-m3-secondary ring-4 ring-m3-secondary/30' : 'border-white/15 hover:border-white/50'
+          }`;
+          item.innerHTML = `
+            <img src="${slide.dataUrl}" class="w-full h-full object-contain bg-black" />
+            <span class="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full bg-black/75 text-white text-xs font-bold">${idx + 1}</span>
+          `;
+          item.onclick = () => {
+            saveCurrentSlideAnnotation();
+            state.currentIndex = idx;
+            toggleStageGrid();
+            renderCurrentStageSlide('fade');
+          };
+          el.stageDrawerGrid.appendChild(item);
+        });
+        el.stageGridDrawer.classList.remove('hidden');
+      } else {
+        el.stageGridDrawer.classList.add('hidden');
+      }
+    }
+
+    // Laser Pointer Mode (Press L)
+    function toggleLaserMode() {
+      state.laserActive = !state.laserActive;
+      if (state.laserActive && state.penActive) togglePenMode();
+
+      el.laserToggleBtn.classList.toggle('bg-m3-primary', state.laserActive);
+      el.laserToggleBtn.classList.toggle('text-white', state.laserActive);
+      el.laserDot.style.display = state.laserActive ? 'block' : 'none';
+      el.presentationStage.style.cursor = state.laserActive ? 'none' : 'default';
+
+      if (state.laserActive) {
+        showToast('Laser pointer enabled', 'flare');
+      }
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      if (state.laserActive && state.isPresenting) {
+        el.laserDot.style.left = `${e.clientX}px`;
+        el.laserDot.style.top = `${e.clientY}px`;
+      }
+    });
+
+    // Live Annotation Drawing Suite (Pencil, Marker, Shapes, Eraser & Delete All - Press P)
+    function togglePenMode() {
+      state.penActive = !state.penActive;
+      if (state.penActive && state.laserActive) toggleLaserMode();
+
+      el.annotationCanvas.classList.toggle('pointer-events-none', !state.penActive);
+      el.annotationCanvas.style.cursor = state.penActive ? 'crosshair' : 'default';
+      el.penToggleBtn.classList.toggle('bg-m3-primary', state.penActive);
+      el.penToggleBtn.classList.toggle('text-white', state.penActive);
+
+      if (state.penActive) {
+        el.penPalette.classList.remove('hidden');
+        el.penPalette.classList.add('flex');
+        setDrawTool(state.drawTool || 'pencil');
+        showToast('Drawing tools active (Pencil, Marker, Shapes & Eraser)', 'draw');
+      } else {
+        el.penPalette.classList.add('hidden');
+        el.penPalette.classList.remove('flex');
+        saveCurrentSlideAnnotation();
+      }
+    }
+
+    function setDrawTool(tool) {
+      state.drawTool = tool;
+      document.querySelectorAll('.draw-tool-btn').forEach(btn => {
+        if (btn.dataset.tool === tool) {
+          btn.className = 'draw-tool-btn w-7 h-7 rounded-full bg-m3-primary text-white flex items-center justify-center shadow-xs';
+        } else {
+          btn.className = 'draw-tool-btn w-7 h-7 rounded-full hover:bg-white/15 flex items-center justify-center';
+        }
+      });
+    }
+
+    function setPenColor(hex) {
+      state.penColor = hex;
+      if (state.drawTool === 'eraser') setDrawTool('pencil');
+      document.querySelectorAll('.pen-swatch').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-white');
+        if (btn.getAttribute('onclick')?.includes(hex)) {
+          btn.classList.add('ring-2', 'ring-white');
+        }
+      });
+    }
+
+    function syncAnnotationCanvasSize() {
+      const rect = el.activeSlideImage.getBoundingClientRect();
+      el.annotationCanvas.width = rect.width;
+      el.annotationCanvas.height = rect.height;
+    }
+
+    function saveCurrentSlideAnnotation() {
+      const visible = getVisibleSlides();
+      const slide = visible[state.currentIndex];
+      if (!slide) return;
+      slide.annotationDataUrl = el.annotationCanvas.toDataURL('image/png');
+      saveCurrentDeckToLibrary();
+    }
+
+    function restoreSlideAnnotations(slide) {
+      const canvas = el.annotationCanvas;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (slide.annotationDataUrl) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = slide.annotationDataUrl;
+      }
+    }
+
+    function clearCurrentSlideAnnotations() {
+      const canvas = el.annotationCanvas;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const visible = getVisibleSlides();
+      if (visible[state.currentIndex]) {
+        visible[state.currentIndex].annotationDataUrl = null;
+        saveCurrentDeckToLibrary();
+      }
+      showToast('All drawings deleted from slide', 'delete_sweep');
+    }
+
+    // Canvas Pointer Drawing Listeners (Pencil, Highlighter Marker, Shapes & Eraser)
+    function getCanvasCoords(e) {
+      const rect = el.annotationCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function drawArrowShape(ctx, fromX, fromY, toX, toY) {
+      const headLen = 18;
+      const angle = Math.atan2(toY - fromY, toX - fromX);
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fillStyle = state.penColor;
+      ctx.fill();
+    }
+
+    function startCanvasStroke(e) {
+      if (!state.penActive) return;
+      state.isDrawing = true;
+      const { x, y } = getCanvasCoords(e);
+      state.drawStartX = x;
+      state.drawStartY = y;
+      const ctx = el.annotationCanvas.getContext('2d');
+
+      if (['rect', 'circle', 'arrow', 'line'].includes(state.drawTool)) {
+        state.canvasSnapshot = ctx.getImageData(0, 0, el.annotationCanvas.width, el.annotationCanvas.height);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+      }
+    }
+
+    function moveCanvasStroke(e) {
+      if (!state.isDrawing || !state.penActive) return;
+      const { x, y } = getCanvasCoords(e);
+      const ctx = el.annotationCanvas.getContext('2d');
+
+      ctx.save();
+      if (state.drawTool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = 26;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      } else if (state.drawTool === 'pencil') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1.0;
+        ctx.strokeStyle = state.penColor;
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      } else if (state.drawTool === 'marker') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.28;
+        ctx.strokeStyle = state.penColor;
+        ctx.lineWidth = 20;
+        ctx.lineCap = 'square';
+        ctx.lineJoin = 'round';
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      } else if (['rect', 'circle', 'arrow', 'line'].includes(state.drawTool)) {
+        if (state.canvasSnapshot) {
+          ctx.putImageData(state.canvasSnapshot, 0, 0);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1.0;
+        ctx.strokeStyle = state.penColor;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const w = x - state.drawStartX;
+        const h = y - state.drawStartY;
+
+        if (state.drawTool === 'rect') {
+          ctx.strokeRect(state.drawStartX, state.drawStartY, w, h);
+        } else if (state.drawTool === 'circle') {
+          ctx.beginPath();
+          ctx.ellipse(
+            state.drawStartX + w / 2,
+            state.drawStartY + h / 2,
+            Math.abs(w / 2),
+            Math.abs(h / 2),
+            0, 0, Math.PI * 2
+          );
+          ctx.stroke();
+        } else if (state.drawTool === 'line') {
+          ctx.beginPath();
+          ctx.moveTo(state.drawStartX, state.drawStartY);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        } else if (state.drawTool === 'arrow') {
+          drawArrowShape(ctx, state.drawStartX, state.drawStartY, x, y);
+        }
+      }
+      ctx.restore();
+    }
+
+    function endCanvasStroke() {
+      if (state.isDrawing) {
+        state.isDrawing = false;
+        state.canvasSnapshot = null;
+        saveCurrentSlideAnnotation();
+      }
+    }
+
+    el.annotationCanvas.addEventListener('mousedown', startCanvasStroke);
+    el.annotationCanvas.addEventListener('mousemove', moveCanvasStroke);
+    window.addEventListener('mouseup', endCanvasStroke);
+
+    el.annotationCanvas.addEventListener('touchstart', (e) => {
+      if (!state.penActive) return;
+      e.preventDefault();
+      startCanvasStroke(e);
+    }, { passive: false });
+
+    el.annotationCanvas.addEventListener('touchmove', (e) => {
+      if (!state.isDrawing || !state.penActive) return;
+      e.preventDefault();
+      moveCanvasStroke(e);
+    }, { passive: false });
+
+    el.annotationCanvas.addEventListener('touchend', endCanvasStroke);
+
+    // Blackout Screen (Press B)
+    function toggleBlackout() {
+      state.blackoutActive = !state.blackoutActive;
+      el.blackoutOverlay.classList.toggle('hidden', !state.blackoutActive);
+      el.blackoutToggleBtn.classList.toggle('bg-m3-primary', state.blackoutActive);
+      el.blackoutToggleBtn.classList.toggle('text-white', state.blackoutActive);
+    }
+
+    el.blackoutOverlay.addEventListener('click', toggleBlackout);
+
+    // Fullscreen Toggle (Press F)
+    function toggleBrowserFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('Fullscreen blocked by browser frame', 'fullscreen');
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Adaptive Dock & Top HUD Contrast for Fluent Design 2 Mode
+    function adaptStageDockContrast() {
+      document.body.classList.remove('fluent-stage-light', 'fluent-stage-dark');
+      if (state.designSystem !== 'fluent' || !state.isPresenting) return;
+
+      const img = el.activeSlideImage;
+      if (!img || !img.naturalWidth || !img.naturalHeight) return;
+
+      try {
+        const sampleCanvas = document.createElement('canvas');
+        sampleCanvas.width = 40;
+        sampleCanvas.height = 24;
+        const ctx = sampleCanvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, 40, 24);
+
+        const imgData = ctx.getImageData(8, 17, 24, 7).data;
+        let totalLuminance = 0;
+        let pixelCount = 0;
+
+        for (let i = 0; i < imgData.length; i += 4) {
+          const r = imgData[i];
+          const g = imgData[i + 1];
+          const b = imgData[i + 2];
+          totalLuminance += (0.299 * r + 0.587 * g + 0.114 * b);
+          pixelCount++;
+        }
+
+        const avgLuminance = pixelCount > 0 ? totalLuminance / pixelCount : 0;
+        if (avgLuminance > 142) {
+          document.body.classList.add('fluent-stage-light');
+        } else {
+          document.body.classList.add('fluent-stage-dark');
+        }
+      } catch {
+        document.body.classList.add('fluent-stage-dark');
+      }
+    }
+
+    // Resize Handler for Annotation Canvas
+    window.addEventListener('resize', () => {
+      if (state.isPresenting) {
+        const visible = getVisibleSlides();
+        const slide = visible[state.currentIndex];
+        saveCurrentSlideAnnotation();
+        syncAnnotationCanvasSize();
+        if (slide) restoreSlideAnnotations(slide);
+      }
+    });
+
+    // Material 3 Snackbar Helper
+    let snackbarTimeout;
+    function showToast(message, iconName = 'check_circle') {
+      el.snackbarText.textContent = message;
+      el.snackbarIcon.textContent = iconName;
+      el.snackbar.classList.remove('opacity-0', 'translate-y-4');
+      el.snackbar.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(snackbarTimeout);
+      snackbarTimeout = setTimeout(() => {
+        el.snackbar.classList.remove('opacity-100', 'translate-y-0');
+        el.snackbar.classList.add('opacity-0', 'translate-y-4');
+      }, 2600);
+    }
+
+    // Keyboard & Clicker Navigation Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (!state.isPresenting) return;
+
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) {
+        e.preventDefault();
+        if (!state.blackoutActive) nextSlide();
+      } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
+        e.preventDefault();
+        if (!state.blackoutActive) prevSlide();
+      } else if (e.key === 'Escape') {
+        if (!el.stageGridDrawer.classList.contains('hidden')) {
+          toggleStageGrid();
+        } else {
+          exitPresentationMode();
+        }
+      } else if (e.key.toLowerCase() === 'l') {
+        toggleLaserMode();
+      } else if (e.key.toLowerCase() === 'p') {
+        togglePenMode();
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleStageNotes();
+      } else if (e.key.toLowerCase() === 'b') {
+        toggleBlackout();
+      } else if (e.key.toLowerCase() === 'g') {
+        toggleStageGrid();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleBrowserFullscreen();
+      }
+    });
+  </script>
+</body>
+</html>
