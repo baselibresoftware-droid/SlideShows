@@ -4,7 +4,7 @@
 >
 > It will also be available for **Windows** as a standalone app with **100% offline usage**. The site is available in the following languages:
 > * **Català**
-> * **Castellano (Español)**
+> * **Castellano (Spanish)**
 > * **English**
 
 ---
